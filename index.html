@@ -108,6 +108,11 @@ header h1{font-size:24px}
 .tg{padding:0 14px;border:2px solid var(--ink);border-radius:8px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
 .tg svg{width:18px;height:18px;display:none}
 .tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tg[aria-pressed=true] svg{display:block}
+.rows select{margin-top:8px}.kr{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:16px}.kr li{display:block;padding:0;border:0}
+.dobrze .ic{opacity:.55}
+.post{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:10px}
+.post button{display:grid;justify-items:center;border:2px solid var(--line);border-radius:8px;padding:5px 0;min-height:44px;align-content:center}.post .teraz{border-color:var(--field);border-width:4px}.post svg{width:22px;height:22px;fill:var(--soft);--cut:var(--bg)}
+.post .ma{background:var(--ink);border-color:var(--ink)}.post .ma svg{fill:var(--bg);--cut:var(--ink)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 22px;margin:14px 0 0}
 .facts dt{color:var(--soft);font-size:14px}.facts dd{margin:0;font-weight:500}
 .alts{display:grid;gap:10px;margin-top:12px}
@@ -122,7 +127,9 @@ header h1{font-size:24px}
 <section id="v-zestaw">
   <div class="ev" id="ev" hidden></div>
   <div class="w">
-    <div class="t"><h2>Co założyć</h2><p class="hint" id="note"></p><ul class="rows" id="slots"></ul><dl class="facts" id="facts"></dl></div>
+    <div class="t" id="zm" hidden><h2 id="zmh">Co zmienić</h2><p class="hint" id="zmo"></p><label for="por" class="hint" style="display:block;margin-top:10px">Porównaj z buildem</label><select id="por"></select><ol class="rows" id="zml"></ol><div class="tools"><button type="button" class="tg" data-tab="zdjecie">Skanuj ponownie</button><button type="button" class="tg" id="zapomnij">Wyczyść skan</button></div></div>
+    <div class="t"><h2>Jak ustawić</h2><dl class="facts" id="facts"></dl></div>
+    <div class="t"><h2>Co założyć</h2><p class="hint" id="note"></p><ul class="rows" id="slots"></ul></div>
     <div class="t"><h2 id="alth">Inne zestawy</h2><div class="alts" id="alts"></div></div>
     <p class="hint" style="padding-top:22px"><span id="stan"></span> Miejsca oznaczone „sprawdź w grze” nie są potwierdzone.</p>
   </div>
@@ -181,7 +188,6 @@ a{color:inherit;text-underline-offset:3px}
 .ramka i::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--field);animation:skan 2.4s ease-in-out infinite alternate}
 @keyframes skan{from{top:0}to{top:calc(100% - 3px)}}
 #kst{margin-top:10px;font-weight:600;min-height:3em}
-.ser{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:500;cursor:pointer}.ser input{width:26px;height:26px;flex:none;accent-color:var(--ink)}
 #res{margin-top:16px}
 .ver{border-radius:12px;overflow:hidden;background:var(--panel)}
 .ver .v{padding:16px;color:#fff;background:#17140f}.ver .v.tak{background:#1c55b5}.ver .v.moze{background:#f2c21a;color:#17140f}.ver .v.nie{background:#a81824}
@@ -193,14 +199,16 @@ select{height:48px;width:100%;border:2px solid var(--ink);border-radius:10px;bac
 .wait{background:var(--panel);border-radius:12px;padding:18px;display:grid;gap:10px}
 </style>
 <section id="v-zdjecie" hidden><div class="w">
-  <div class="t"><h2>Oceń przedmiot</h2><p class="hint" id="shint">Otwórz kartę przedmiotu w grze i nakieruj telefon na telewizor. Odczyt zrobi się sam. Obraz zostaje w telefonie, nigdzie nie jest wysyłany.</p></div>
+  <div class="t"><h2>Skaner</h2><p class="hint" id="shint">W ekwipunku najedź na część i wciśnij R2 (Szczegóły przedmiotu). Nakieruj telefon na kartę, a po sygnale przejdź do następnej. Obraz zostaje w telefonie.</p></div>
   <div id="shotbox">
-    <button type="button" class="shot" id="skan"><svg aria-hidden="true"><use href="#i-cam"/></svg><b>Skanuj telewizor</b><span>Aparat sam złapie nazwę przedmiotu</span></button>
+    <button type="button" class="shot" id="skan"><svg aria-hidden="true"><use href="#i-cam"/></svg><b>Skanuj mój zestaw</b><span>To, co masz na sobie. Potem powiem, co zmienić</span></button>
+    <div class="tools" id="tryby"><button type="button" class="tg" id="skanall">Skanuj cały ekwipunek</button><button type="button" class="tg" id="skan1">Oceń jeden przedmiot</button></div>
     <div id="kam" hidden><div class="ramka"><video id="wideo" playsinline muted autoplay></video><i></i></div>
       <p id="kst" role="status"></p>
-      <label class="ser" for="seria"><input type="checkbox" id="seria"> Dodawaj od razu do mojego sprzętu i skanuj dalej</label>
-      <div class="tools"><button type="button" class="tg" id="teraz">Zrób zdjęcie teraz</button><button type="button" class="tg" id="stop">Zamknij aparat</button></div></div>
-    <input id="file" type="file" accept="image/*"><label class="tg plik" for="file">Mam zrzut z konsoli, wybierz plik</label>
+      <div class="post" id="post" hidden></div>
+      <div class="tools"><button type="button" class="tg" id="gotowe" hidden>Gotowe, pokaż zmiany</button><button type="button" class="tg" id="teraz">Zrób zdjęcie teraz</button><button type="button" class="tg" id="stop">Zamknij aparat</button></div></div>
+    <input id="file" type="file" accept="image/*" multiple><label class="tg plik" for="file">Wybierz zdjęcia lub zrzuty</label>
+    <p class="hint" style="margin-top:10px">Możesz wybrać kilka naraz: karty przedmiotów albo ekran ekwipunku. Z ekranu ekwipunku odczytam kolory rdzeni i atrybutów.</p>
   </div>
   <div id="res" aria-live="polite"></div>
   <div class="t"><h2>Bez zdjęcia</h2><p class="hint">Wybierz przedmiot, a zobaczysz, do czego się przyda.</p>
@@ -222,7 +230,7 @@ nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 5px 0 var(--fi
   <button type="button" data-tab="zestaw"><svg aria-hidden="true"><use href="#i-c"/></svg>Zestaw</button>
   <button type="button" data-tab="sprzet"><svg aria-hidden="true"><use href="#i-b"/></svg>Mój sprzęt</button>
   <button type="button" data-tab="wydarzenia"><svg aria-hidden="true"><use href="#i-cal"/></svg>Wydarzenia</button>
-  <button type="button" data-tab="zdjecie"><svg aria-hidden="true"><use href="#i-cam"/></svg>Oceń</button>
+  <button type="button" data-tab="zdjecie"><svg aria-hidden="true"><use href="#i-cam"/></svg>Skaner</button>
 </div></nav>
 
 <script src="data.js"></script>

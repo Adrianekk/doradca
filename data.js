@@ -25,8 +25,9 @@ const PL = { striker: 'Wyposażenie bojowe Strzelca', negotiator: 'Dylemat negoc
   capacitor: 'Kondensator', scorpio: 'Skorpion', bluescreen: 'Niebieski ekran' };
 /* Możliwe tłumaczenia, niepotwierdzone: służą tylko do rozpoznawania obrazu */
 const MOZE = { stelmo: ['swietego elma', 'silnik elma'], eagle: ['orlonosz', 'nosiciel orla'], liberty: ['wolnosc'], chatterbox: ['gadula'], foxs: ['modlitwa lisa', 'lisia modlitwa'], contractor: ['rekawice wykonawcy', 'rekawice kontrahenta'],
-  tinkerer: ['majsterkowicz'], equalizer: ['wyrownywacz'], ironwill: ['zelazna wola'], force: ['mnoznik sily'], tipping: ['przewazenie szali', 'przechylanie szali'] };
+  equalizer: ['wyrownywacz'], ironwill: ['zelazna wola'], force: ['mnoznik sily'], tipping: ['przewazenie szali', 'przechylanie szali'] };
 const CACHE = 'Exotic Cache u sprzedawcy Countdown (224 Requisition)';
+const CDT = s => 'Countdown, targeted loot: ' + s + '; też ' + CACHE;
 const NAMED = 'Countdown, The Summit lub punkty kontrolne; też Named Cache (112 Requisition)';
 /* x: egzotyk (naraz jeden ubiór i jedna broń). q: źródło niepotwierdzone. */
 const NAZWANE = [
@@ -45,7 +46,7 @@ const NAZWANE = [
 ];
 const TL = r => 'Countdown lub The Summit, targeted loot: ' + r;
 const BRON = [
-  { id: 'stelmo', n: "St. Elmo's Engine", x: 1, src: CACHE, al: ['elmos engine', 'st elmo'] },
+  { id: 'stelmo', n: "St. Elmo's Engine", x: 1, src: CDT('karabiny szturmowe'), al: ['elmos engine', 'st elmo'] },
   { id: 'ouroboros', n: 'Ouroboros', x: 1, src: 'Incursion' },
   { id: 'eagle', n: 'Eagle Bearer', x: 1, src: 'Rajd Dark Hours na Normal' },
   { id: 'capacitor', n: 'Capacitor', x: 1, src: 'The Summit' },
@@ -53,7 +54,8 @@ const BRON = [
   { id: 'nemesis', n: 'Nemesis', x: 1, src: CACHE, q: 1 },
   { id: 'bluescreen', n: 'Bluescreen', x: 1, src: CACHE, q: 1 },
   { id: 'chatterbox', n: 'Chatterbox', x: 1, src: 'Targeted loot na SMG (po zdobyciu schematu) i Exotic Cache' },
-  { id: 'scorpio', n: 'Scorpio', x: 1, src: CACHE, q: 1 },
+  { id: 'scorpio', n: 'Scorpio', x: 1, src: CDT('strzelby') },
+  { id: 'pestilence', n: 'Pestilence', x: 1, src: CDT('LMG'), al: ['zaraza'] },
   { id: 'liberty', n: 'Liberty', x: 1, src: CACHE, q: 1 },
   { id: 'lefty', n: 'Lefty', src: NAMED, q: 1 },
   { id: 'lexington', n: 'Lexington', src: TL('karabiny szturmowe') },
@@ -62,6 +64,7 @@ const BRON = [
   { id: 'famas', n: 'FAMAS', src: TL('karabiny szturmowe') },
   { id: 'gr9', n: 'GR9', src: TL('LMG') },
   { id: 'mk46', n: 'MK46', src: TL('LMG') },
+  { id: 'lmg', n: 'Inny LMG', og: 1, src: TL('LMG'), al: ['classic m60', 'm60 e4', 'm60 e6', 'm249', 'rpk 74', 'l86 a2', 'l86 lsw', 'negev', 'stoner lamg', 'infantry mg5', 'lekki karabin maszynowy', 'light machine gun'] },
   { id: 'acs12', n: 'ACS-12', src: TL('strzelby'), al: ['acs 12'] },
   { id: 'rocknroll', n: "Rock n' Roll", src: NAMED, al: ['rock n roll'] },
   { id: 'm700', n: 'Model 700', src: TL('karabiny wyborowe') },
@@ -81,7 +84,7 @@ for (const [list, typ] of [[SETY, 'set'], [MARKI, 'marka']]) for (const [id, n, 
 const P = (id, slots) => Object.fromEntries([...slots].map(s => [s, [id + '-' + s]]));
 /* Aktywności: kolejność zestawów = ranking. pve: działają tu premie Overdrive. */
 const TRYBY = [
-  { id: 'rajd', n: 'Rajd', pve: 1, z: ['striker-eq', 'striker-200', 'tipping', 'glass', 'healer', 'tank', 'foam'] },
+  { id: 'rajd', n: 'Rajd', pve: 1, z: ['striker-eq', 'striker-200', 'tipping', 'tipping-pest', 'glass', 'healer', 'tank', 'foam'] },
   { id: 'leg', n: 'Legendarne', pve: 1, z: ['refactor', 'striker-eq', 'tipping', 'healer', 'foam'] },
   { id: 'solo', n: 'Solo', pve: 1, z: ['striker-solo', 'refactor', 'hotshot-1', 'heart-pve', 'hunter-solo'] },
   { id: 'dz', n: 'Dark Zone', z: ['catharsis-ar', 'heart-pvp', 'syscorr-1', 'striker-pvp'] },
@@ -99,7 +102,10 @@ const ZESTAWY = {
     w1: ['stelmo', 'ouroboros', 'eagle', 'lexington'], w2: ['acs12', 'rocknroll'], w2t: 'Otwarcie: śrut szybko nabija stacki' },
   tipping: { n: 'Tipping Scales LMG', rola: 'Długi, ciągły ogień', set: 'tipping', spec: 'Gunner', core: 'rrrrrr',
     stat: 'Crit Chance do 60%, potem Crit Damage', um: 'Defender Drone, Reviver Hive', rdz: 'Same czerwone',
-    s: { ...P('tipping', 'cbhk'), m: ['tinkerer'], g: ['contractor'] }, w1: ['gr9', 'mk46'], w1t: 'Damage to Armor + Frenzy', w2: ['mk46', 'gr9'], w2t: 'Damage to Armor + Fast Hands' },
+    s: { ...P('tipping', 'cbhk'), m: ['tinkerer'], g: ['contractor'] }, w1: ['gr9', 'mk46', 'lmg'], w1t: 'Damage to Armor + Frenzy', w2: ['mk46', 'gr9', 'lmg'], w2t: 'Damage to Armor + Fast Hands' },
+  'tipping-pest': { n: 'Tipping Scales + Pestilence', rola: 'Ciągły ogień bez Tinkerera', set: 'tipping', spec: 'Gunner', core: 'rrrrrr',
+    stat: 'Crit Chance do 60%, potem Crit Damage', um: 'Defender Drone, Reviver Hive', rdz: 'Same czerwone',
+    s: { ...P('tipping', 'mcbhk'), g: ['overdogs', 'contractor'] }, w1: ['pestilence'], w1t: 'Damage to Armor', w2: ['gr9', 'mk46', 'lmg'], w2t: 'Frenzy lub Fast Hands' },
   glass: { n: 'Negotiator + Glass Cannon', rola: 'Obrażenia w grupy celów', set: 'negotiator', spec: 'Gunner', core: 'rrrrrr',
     stat: 'Crit Chance od 55%, potem Crit Damage', um: 'Crusader Shield, Reviver Hive', rdz: 'Same czerwone',
     s: { ...P('negotiator', 'mbhk'), c: ['ceska-c'], g: ['overdogs'] }, t: { c: 'Glass Cannon' }, w1: ['bluescreen'] },

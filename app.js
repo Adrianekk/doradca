@@ -13,6 +13,9 @@ function zapisz() {
 }
 const NAUKA = KLUCZ + '-nazwy'; let nauka = (czyt(NAUKA) || []).filter(x => x && x.w && (RZECZ[x.id] || x.set));
 const zapNauka = () => { try { localStorage.setItem(NAUKA, JSON.stringify(nauka)); } catch {} };
+const ZAL = KLUCZ + '-zalozone'; let zal = {}, kol = {};
+{ const x = czyt(ZAL) || {}; for (const s in x.zal || {}) if (x.zal[s] && (!x.zal[s].id || RZECZ[x.zal[s].id])) zal[s] = x.zal[s]; kol = x.kol || {}; }
+const zapZal = () => { try { localStorage.setItem(ZAL, JSON.stringify({ zal, kol })); } catch {} };
 const kr = r => r.pl || r.n, pelna = r => r.pl ? `${r.pl} (${r.n})` : r.n;
 const nazwa = i => { const r = RZECZ[i]; return kr(r) + (r.typ ? ', ' + SLOT[r.s].toLowerCase() : ''); };
 const KOLOR = { r: 'czerwony rdzeń', b: 'niebieski rdzeń', y: 'żółty rdzeń' };
@@ -51,11 +54,58 @@ function zestaw() {
   if (z.w1) h += wiersz('w', 'Broń główna', z.w1, w.w1 && { i: w.w1, st: 'own' }, '', z.w1t);
   if (z.w2) h += wiersz('w', 'Broń druga', z.w2, w.w2 && { i: w.w2, st: 'own' }, '', z.w2t);
   SLOTS.forEach(([s, n], j) => { const t = (z.t || {})[s]; h += wiersz(s, n, z.s[s], w.sloty[s], z.core[j], t && (TAL.includes(t) ? 'Talent: ' + t : t)); });
-  $('slots').innerHTML = h;
+  $('slots').innerHTML = h; zmiany(w.id);
   SLOTS.forEach(([s], j) => { const o = w.sloty[s], g = $('f-' + s); g.setAttribute('class', o ? (RZECZ[o.i].x ? 'x' : z.core[j]) : 'miss'); });
   $('facts').innerHTML = [['Statystyki', z.stat], ['Rdzenie', z.rdz], ['Umiejętności', z.um], ['Specjalizacja', z.spec]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
   $('alth').textContent = 'Zestawy: ' + tryb.n;
   $('alts').innerHTML = lista.map(d => `<button type="button" data-build="${d.id}" aria-pressed="${d === w}"><b>${esc(d.z.n)}</b><span>${Math.round(d.gotowe * 100)}%</span><small>${esc(d.z.rola)}${premia && d.z.skill && tryb.pve ? ' · teraz z premią wydarzenia' : ''}</small><i style="--p:${Math.round(d.gotowe * 100)}%"></i></button>`).join('');
+}
+/* ---- Co zmienić ---- */
+const DUZA = t => t[0].toUpperCase() + t.slice(1), SN = { ...SLOT, w1: 'Broń główna', w2: 'Broń druga' };
+function zmiany(zid) {
+  const jest = Object.keys(zal).length, k = Object.keys(kol).length; $('zm').hidden = !jest && !k; if (!jest && !k) return;
+  const p = plan(zid, zal, mam, kol), bez = SLOTS.filter(([s]) => !zal[s]).map(([, n]) => n.toLowerCase());
+  $('zmh').textContent = p.ile ? `Co zmienić: ${p.ile}` : 'Nic nie musisz zmieniać';
+  $('zmo').textContent = `Porównuję z buildem ${p.z.n}. ` + (!jest ? 'To odczyt samych kolorów. Zeskanuj karty przedmiotów, żeby sprawdzić nazwy i atrybuty.' : bez.length ? `Nie zeskanowano: ${bez.join(', ')}.` : 'Zeskanowano wszystkie części.');
+  $('por').innerHTML = TRYBY.map(t => `<optgroup label="${t.n}">${t.z.map(i => `<option value="${t.id}:${i}"${t.id === stan.tryb && i === zid ? ' selected' : ''}>${esc(ZESTAWY[i].n)}</option>`).join('')}</optgroup>`).join('');
+  const krok = x => x.t === 'zaloz' ? `<b>Załóż: ${esc(nazwa(x.i))}</b><small>Masz to w ekwipunku</small>` : x.t === 'zdobadz' ? `<b>Zdobądź: ${esc(nazwa(x.i))}</b><small>${esc(RZECZ[x.i].src)}</small>`
+    : x.t === 'zmien' ? `<b>Zmień ${esc(x.x)}</b><small>${/modyfik/.test(x.x) ? 'Modyfikacja (kwadrat)' : x.proto ? 'Prototyp: użyj schematu' : 'Punkt majsterkowicza: rekalibracja, a w prototypie schemat'}</small>` : `<small>${esc(DUZA(x.x))}</small>`;
+  $('zml').innerHTML = [...p.lista].filter(e => e.n || e.kroki.length || (e.kol && !e.kroki.length)).sort((a, b) => !!b.kroki.length - !!a.kroki.length).map(e => {
+    const r = e.n && e.n.id && RZECZ[e.n.id], kl = !e.kroki.length ? 'dobrze ' : '', c = e.kol ? e.kol.rdzen : e.n && e.n.rdzen || 'x';
+    return `<li class="${kl}${c}"><span class="ic">${ik(e.s[0] === 'w' ? 'w' : e.s)}</span><div><small>${SN[e.s]}${r ? ': ' + esc(kr(r)) : e.n ? ': ' + esc(e.n.nap || 'inna część') : ''}</small>${e.kroki.length ? `<ul class="kr">${e.kroki.map(x => `<li>${krok(x)}</li>`).join('')}</ul>` : e.n && !e.n.id ? '<b>Nie znam tej nazwy</b>' : `<b>Zostaw</b>${e.tal ? `<small>Powinna mieć: ${esc(e.tal)}</small>` : ''}`}${wskaz(e)}</div></li>`; }).join('');
+}
+/* nieznana część: wskaż, co to jest, a potem linię z nazwą; reszta setu rozpozna się sama */
+const wskaz = e => !e.n || e.s[0] === 'w' ? '' : !e.n.id ? `<select data-wskaz="${e.s}" aria-label="Co to jest: ${SN[e.s]}"><option value="">Wskaż, co to jest</option>${Object.values(RZECZ).filter(r => r.s === e.s).map(r => `<option value="${r.id}">${esc(r.typ ? kr(r) : pelna(r))}</option>`).join('')}</select>`
+  : e.n.linie ? `<small style="margin-top:8px">Dotknij nazwy z gry, a zapamiętam ją:</small><div class="acts">${e.n.linie.map(x => `<button type="button" class="tg" data-linia="${esc(x)}" data-s="${e.s}">${esc(x)}</button>`).join('')}<button type="button" class="tg" data-linia="" data-s="${e.s}">Żadna</button></div>` : '';
+function naucz(s, napis) {
+  const n = zal[s], r = RZECZ[n.id], w = czysc(napis), linie = n.linie; delete n.linie; let ile = 0;
+  if (w) {
+    nauka = nauka.filter(x => x.w !== w); nauka.push(r.typ ? { w, set: r.set } : { w, id: r.id }); zapNauka();
+    for (const x in zal) if (!zal[x].id && zal[x].linie) { const q = rozpoznaj(zal[x].linie.join('\n'), nauka, x); if (q.id) { zal[x].id = q.id; delete zal[x].linie; mam.add(q.id); ile++; } }
+    dymek(ile ? `Zapamiętane. Rozpoznałem też ${ile} ${ile === 1 ? 'inną część' : 'inne części'}` : 'Zapamiętane na przyszłość');
+  }
+  zapisz(); zapZal(); dopasuj(); odmaluj();
+}
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.wskaz && t.value) { const n = zal[t.dataset.wskaz]; n.id = t.value; mam.add(t.value); zapisz(); zapZal(); dopasuj(); odmaluj(); }
+  if (t.id === 'por') { [stan.tryb, stan.build] = t.value.split(':'); pamietaj(); zestaw(); $('por').focus({ preventScroll: true }); }
+});
+const linieZ = t => [...new Set(t.split('\n').map(x => x.replace(/^[^\p{L}]+|[^\p{L}.]+$/gu, '').replace(/\s+/g, ' ')).filter(x => czysc(x).replace(/[^a-z]/g, '').length >= 5 && !/\d/.test(x) && x.length < 45 && x.length / x.split(' ').length >= 4.5))].filter(x => !Object.values(ATR).some(a => traf(a[1], czysc(x))) && !Object.values(RDZEN).some(a => traf(a[1], czysc(x))) && !/^(prototyp|egzotyk)/.test(czysc(x)) && !Object.values(SLOWA).some(l => l.includes(czysc(x)))).slice(0, 6);
+function dopasuj() { /* po skanie: pokaż build najbliższy temu, co nosisz */
+  if (!Object.values(zal).some(x => x.id)) return;
+  const l = noszony(zal), t = TRYBY.find(t => t.id === stan.tryb) || TRYBY[0], wt = l.filter(x => t.z.includes(x.id)), w = wt[0] && wt[0].g > l[0].g - .08 ? wt[0] : l[0];
+  if (!t.z.includes(w.id)) stan.tryb = TRYBY.find(x => x.z.includes(w.id)).id;
+  stan.build = w.id; pamietaj();
+}
+function koniec() { zamknij(); zapZal(); dopasuj(); odmaluj(); pokaz('zestaw'); $('zm').scrollIntoView({ block: 'start' }); }
+/* zapis jednej założonej części; zwraca slot */
+function wloz(id, od, nap, sesjaBroni) { /* nap: linie tekstu, gdy nazwa nieznana */
+  const r = id && RZECZ[id]; let s = r ? r.s : od.slot; if (!s) return null;
+  if (s === 'w') { const i = sesjaBroni.indexOf(id); if (i < 0) sesjaBroni.push(id); const n = sesjaBroni.indexOf(id); if (n > 1) return null; s = n ? 'w2' : 'w1'; }
+  zal[s] = { id: id || null, rdzen: od.rdzen, atr: od.atr, talent: od.talent, proto: od.proto, pl: od.pl, nap: !id && nap && nap[0] || undefined, linie: !id && nap && nap.length ? nap : undefined };
+  if (id && !mam.has(id)) { mam.add(id); zapisz(); }
+  delete kol[s]; zapZal(); return s;
 }
 /* ---- Sprzęt ---- */
 const uzyte = i => NASZE.has(i);
@@ -111,18 +161,19 @@ async function silnik(log) {
   const p = x => new URL(x, document.baseURI).href;
   return Tesseract.createWorker(['eng', 'pol'], 1, { workerPath: p('ocr/worker.min.js'), corePath: p('ocr/core'), langPath: p('ocr/jezyki'), logger: log });
 }
-function szary(zr, sx, sy, sw, sh, naj) { /* skala szarości, sensowny rozmiar, jasny tekst na ciemnym odwracamy */
-  const sk = Math.min(2, naj / Math.max(sw, sh)), c = document.createElement('canvas');
-  c.width = sw * sk; c.height = sh * sk; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(zr, sx, sy, sw, sh, 0, 0, c.width, c.height);
-  const d = x.getImageData(0, 0, c.width, c.height), a = d.data; let s = 0;
-  for (let i = 0; i < a.length; i += 4) s += a[i] = a[i + 1] = a[i + 2] = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2];
-  if (s / (a.length / 4) < 128) for (let i = 0; i < a.length; i += 4) a[i] = a[i + 1] = a[i + 2] = 255 - a[i];
-  x.putImageData(d, 0, 0); return c;
+function plotno(zr, sx, sy, sw, sh, naj) { const sk = Math.min(2.6, naj / Math.max(sw, sh)), c = document.createElement('canvas'); c.width = sw * sk; c.height = sh * sk; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(zr, sx, sy, sw, sh, 0, 0, c.width, c.height); return c; }
+const piksele = c => c.getContext('2d').getImageData(0, 0, c.width, c.height);
+function szary(zr, sx, sy, sw, sh, naj) { /* zostawia jasne litery, odcina tło: różnica od średniej z otoczenia */
+  const c = plotno(zr, sx, sy, sw, sh, naj), d = piksele(c), a = d.data, W = c.width, H = c.height, g = new Float32Array(W * H), S = new Float64Array((W + 1) * (H + 1)), R = Math.max(12, Math.round(Math.max(W, H) * .016));
+  for (let p = 0, i = 0; p < g.length; p++, i += 4) g[p] = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2];
+  for (let y = 0; y < H; y++) { let r = 0; for (let x = 0; x < W; x++) { r += g[y * W + x]; S[(y + 1) * (W + 1) + x + 1] = S[y * (W + 1) + x + 1] + r; } }
+  for (let y = 0, p = 0; y < H; y++) { const y0 = Math.max(0, y - R), y1 = Math.min(H, y + R + 1); for (let x = 0; x < W; x++, p++) { const x0 = Math.max(0, x - R), x1 = Math.min(W, x + R + 1), sr = (S[y1 * (W + 1) + x1] - S[y0 * (W + 1) + x1] - S[y1 * (W + 1) + x0] + S[y0 * (W + 1) + x0]) / ((y1 - y0) * (x1 - x0)), v = 255 - Math.max(0, Math.min(255, (g[p] - sr - 8) * 4.2)), i = p * 4; a[i] = a[i + 1] = a[i + 2] = v; a[i + 3] = 255; } }
+  c.getContext('2d').putImageData(d, 0, 0); return c;
 }
 let postep = () => {};
-async function czytaj(plotno) {
+async function czytaj(plotno, psm = '3') {
   ocr = ocr || silnik(m => postep(m)).catch(e => { ocr = null; throw e; });
-  const { data } = await (await ocr).recognize(plotno); return data.text;
+  const w = await ocr; await w.setParameters({ tessedit_pageseg_mode: psm }); const { data } = await w.recognize(plotno); return data.text;
 }
 const doradz = (id, od) => { const tu = p => (TRYBY.find(t => t.id === stan.tryb) || TRYBY[0]).z.includes(p.zid) ? 0 : 1, l = id ? porady(id, od).sort((a, b) => tu(a) - tu(b) || a.zm.length - b.zm.length).slice(0, 3) : []; if (!l.length) return '';
   return `<div><b>Rekalibracja</b><ul>${l.map(p => `<li><b>${esc(p.z.n)}:</b> ${!p.zm.length ? 'atrybuty pasują' : p.zm.length === 1 ? 'zmień ' + esc(p.zm[0]) : `trzeba ${p.zm.length} zmian (${esc(p.zm.join('; '))}), szukaj lepszej sztuki`}${p.uw ? `. ${esc(p.uw[0].toUpperCase() + p.uw.slice(1))}` : ''}</li>`).join('')}</ul><small class="hint">Odczytano: ${esc([od.rdzen && 'rdzeń ' + RDZEN[od.rdzen][0], ...od.atr.map(a => ATR[a][0])].filter(Boolean).join(', '))}. Sprawdź z ekranem gry.</small></div>`; };
@@ -145,25 +196,43 @@ function zapamietaj(napis) {
   el.innerHTML = `<p style="margin-top:10px"><b>Zapamiętane.</b> Następnym razem rozpoznam: ${esc(napis)}</p>`;
 }
 const BLAD = '<div class="wait"><b>Nie udało się odczytać obrazu</b><p class="hint">Sprawdź internet i spróbuj jeszcze raz albo wybierz przedmiot z listy poniżej.</p></div>';
-async function zrzut(plik) {
-  zamknij(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(plik);
+const cechy = (t, r) => ({ ...atrybuty(t), talent: r.talent, slot: r.slot });
+async function pliki(lista) {
+  zamknij(); const wiele = lista.length > 1; let kart = 0, ek = 0; const zle = [], bronie = [];
   $('res').innerHTML = '<div class="wait"><b id="wt">Przygotowuję odczyt…</b><p class="hint">Za pierwszym razem telefon pobiera moduł odczytu, około 10 MB.</p></div>';
-  postep = m => { const w = $('wt'); if (w && m.status === 'recognizing text') w.textContent = `Czytam obraz: ${Math.round(m.progress * 100)}%`; };
-  try { const b = await createImageBitmap(plik), t = await czytaj(szary(b, 0, 0, b.width, b.height, 2200)); pokazWynik(url, t, rozpoznaj(t, nauka)); }
-  catch { $('res').innerHTML = BLAD; }
+  postep = () => {};
+  for (const [n, plik] of lista.entries()) {
+    const w = $('wt'); if (w) w.textContent = wiele ? `Czytam zdjęcie ${n + 1} z ${lista.length}…` : 'Czytam zdjęcie…';
+    try {
+      const b = await createImageBitmap(plik), e = ekwipunek(piksele(plotno(b, 0, 0, b.width, b.height, 1920)));
+      if (e) { kol = e; ek++; for (const s in e) if (zal[s] && !zal[s].atr.length && !zal[s].rdzen) delete zal[s]; continue; }
+      const p = szary(b, 0, 0, b.width, b.height, 2200), t = await czytaj(p) + '\n' + await czytaj(p, '11'), r = rozpoznaj(t, nauka);
+      if (!wiele) { if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(plik); pokazWynik(url, t, r); return; }
+      if (wloz(r.id, cechy(t, r), r.id ? null : linieZ(t), bronie)) kart++; else zle.push(n + 1);
+    } catch { if (!wiele) { $('res').innerHTML = BLAD; return; } zle.push(n + 1); }
+  }
+  $('res').innerHTML = zle.length ? `<div class="wait"><b>Nie rozpoznałem zdjęć: ${zle.join(', ')}</b><p class="hint">Wybierz takie zdjęcie osobno i wskaż przedmiot. Zapamiętam jego nazwę.</p></div>` : '';
+  if (ek || kart) { koniec(); dymek(`${kart ? `Odczytane karty: ${kart}. ` : ''}${ek ? 'Kolory ekwipunku odczytane' : ''}${zle.length ? `. Nierozpoznane: ${zle.length}` : ''}`); }
 }
 /* ---- aparat na żywo: czyta klatkę za klatką; ta sama nazwa w dwóch z trzech ostatnich odczytów = trafienie ---- */
 let strumien = null, sesja = 0;
-function zamknij() { sesja++; if (strumien) strumien.getTracks().forEach(t => t.stop()); strumien = null; $('wideo').srcObject = null; $('kam').hidden = true; $('skan').hidden = false; }
+function zamknij() { sesja++; if (strumien) strumien.getTracks().forEach(t => t.stop()); strumien = null; $('wideo').srcObject = null; $('kam').hidden = true; $('skan').hidden = $('tryby').hidden = false; }
 function klatka(naj) { /* tylko to, co widać w ramce */
   const v = $('wideo'), W = v.videoWidth, H = v.videoHeight, k = v.clientWidth / v.clientHeight || .75;
   const w = Math.min(W, H * k), h = w / k; return [v, (W - w) / 2, (H - h) / 2, w, h, naj];
 }
 const zdjecie = () => { const [v, x, y, w, h] = klatka(), c = document.createElement('canvas'), s = Math.min(1, 900 / Math.max(w, h)); c.width = w * s; c.height = h * s; c.getContext('2d').drawImage(v, x, y, w, h, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .8); };
-async function skanuj() {
+const KOLEJ = ['m', 'b', 'c', 'g', 'h', 'k', 'w1', 'w2'];
+let wymus = null, malujPasek = () => {};
+async function skanuj(tryb) {
+  const zest = tryb === 'zestaw', wsz = tryb === 'wszystko', byly = new Set(), bronie = [], najl = {}; let nieznane = []; wymus = null;
+  const dalej = s => { if (wymus === s) { wymus = null; nieznane = []; ost.length = 0; } }; /* bez automatu: ta sama karta mogłaby trafić do dwóch części */
+  const ost = [];
+  const pasek = () => $('post').innerHTML = KOLEJ.map(s => `<button type="button" data-czesc="${s}" class="${byly.has(s) ? 'ma' : ''}${wymus === s ? ' teraz' : ''}" aria-pressed="${wymus === s}" aria-label="${SN[s]}">${ik(s[0] === 'w' ? 'w' : s)}</button>`).join('');
+  malujPasek = pasek;
   zamknij(); const ja = sesja, st = t => { if (ja === sesja) $('kst').textContent = t; };
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { dymek('Ta przeglądarka nie udostępnia aparatu. Wybierz plik'); return; }
-  $('res').innerHTML = ''; $('kam').hidden = false; $('skan').hidden = true; st('Włączam aparat…');
+  $('res').innerHTML = ''; $('kam').hidden = false; $('skan').hidden = $('tryby').hidden = true; $('post').hidden = $('gotowe').hidden = !zest; $('teraz').hidden = zest || wsz; pasek(); st('Włączam aparat…');
   let s;
   try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }); }
   catch (e) { if (ja !== sesja) return; zamknij(); $('res').innerHTML = `<div class="wait"><b>${e.name === 'NotAllowedError' ? 'Brak zgody na aparat' : 'Nie udało się włączyć aparatu'}</b><p class="hint">Zezwól na aparat dla tej strony w ustawieniach przeglądarki i spróbuj jeszcze raz. Możesz też wybrać plik.</p></div>`; return; }
@@ -171,14 +240,23 @@ async function skanuj() {
   strumien = s; const v = $('wideo'); v.srcObject = s; try { await v.play(); } catch {}
   st(ocr ? 'Szukam nazwy przedmiotu…' : 'Pobieram moduł odczytu, tylko za pierwszym razem…');
   postep = m => { if (m.status === 'recognizing text') { postep = () => {}; st('Szukam nazwy przedmiotu…'); } };
-  const ost = []; let puste = 0, poprz = null, ile = 0;
+  let puste = 0, poprz = null, ile = 0, nr = 0;
   while (ja === sesja) {
     if (!v.videoWidth) { await new Promise(r => setTimeout(r, 150)); continue; }
     let t, kadr;
-    try { kadr = zdjecie(); t = await czytaj(szary(...klatka(1400))); } catch { if (ja === sesja) { zamknij(); $('res').innerHTML = BLAD; } return; }
+    try { kadr = zdjecie(); if (zest && !Object.keys(kol).length) { const e = ekwipunek(piksele(plotno(...klatka(1440)))); if (e) { kol = e; zapZal(); if (navigator.vibrate) navigator.vibrate(80); st('Kolory z ekranu ekwipunku odczytane. Teraz wciśnij R2 na pierwszej części.'); } } t = await czytaj(szary(...klatka(1600)), nr++ % 2 ? '11' : '3'); } catch { if (ja === sesja) { zamknij(); $('res').innerHTML = BLAD; } return; }
     if (ja !== sesja) return;
-    const r = rozpoznaj(t, nauka); ost.push(r.id); if (ost.length > 3) ost.shift();
-    if ($('seria').checked && r.id && ost.filter(i => i === r.id).length >= 2) {
+    const r = rozpoznaj(t, nauka, zest ? wymus : null); ost.push(r.id); if (ost.length > 3) ost.shift();
+    const pewne = r.id && ost.filter(i => i === r.id).length >= 2;
+    if (zest) {
+      const od = cechy(t, r);
+      if (r.id) { const n = najl[r.id]; if (!n || od.atr.length + !!od.rdzen >= n.atr.length + !!n.rdzen) najl[r.id] = od; }
+      if (pewne) { const s = wloz(r.id, najl[r.id], '', bronie); if (s && poprz !== r.id) { poprz = r.id; byly.add(s); dalej(s); pasek(); if (navigator.vibrate) navigator.vibrate(80); } st(s ? `${nazwa(r.id)}: mam. ${byly.size < 8 ? 'Pokaż następną część.' : ''}` : 'Dwie bronie już są. Pokaż część ubioru.'); if (byly.size === 8) { koniec(); return; } }
+      else if (!r.id && od.slot && od.atr.length) { nieznane.push(od.slot); if (nieznane.slice(-4).filter(s => s === od.slot).length === 4 && !byly.has(od.slot)) { wloz(null, od, linieZ(t), bronie); byly.add(od.slot); dalej(od.slot); pasek(); if (navigator.vibrate) navigator.vibrate(80); st(`${SLOT[od.slot]}: nie znam tej nazwy, zapisałem atrybuty. Pokaż następną część albo dotknij jej ikony.`); } }
+      else if (!r.id) st(r.grupa ? `Widzę ${r.grupa.n}, szukam nazwy części…` : ++puste > 4 ? 'Podejdź bliżej do karty. Nie łapie? Dotknij niżej ikony części, którą pokazujesz.' : 'Szukam karty przedmiotu…');
+      await new Promise(r => setTimeout(r, 100)); continue;
+    }
+    if (wsz && pewne) {
       if (r.id !== poprz) { poprz = r.id; if (!mam.has(r.id)) { ustaw([r.id], true); ile++; } if (navigator.vibrate) navigator.vibrate(80); }
       st(`${nazwa(r.id)}: jest na liście. Dodano teraz: ${ile}. Pokaż następny przedmiot.`); await new Promise(r => setTimeout(r, 120)); continue;
     }
@@ -191,9 +269,9 @@ async function skanuj() {
 async function terazZdjecie() {
   if (!strumien || !$('wideo').videoWidth) return;
   const kadr = zdjecie(), p = szary(...klatka(2000)); zamknij(); $('res').innerHTML = '<div class="wait"><b>Czytam zdjęcie…</b></div>';
-  try { const t = await czytaj(p); pokazWynik(kadr, t, rozpoznaj(t, nauka), true); } catch { $('res').innerHTML = BLAD; }
+  try { const t = await czytaj(p) + '\n' + await czytaj(p, '11'); pokazWynik(kadr, t, rozpoznaj(t, nauka), true); } catch { $('res').innerHTML = BLAD; }
 }
-$('file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) zrzut(f); });
+$('file').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) pliki(f); });
 /* ---- nawigacja i zdarzenia ---- */
 function pokaz(t) {
   stan.tab = ['zestaw', 'sprzet', 'wydarzenia', 'zdjecie'].includes(t) ? t : 'zestaw'; pamietaj();
@@ -213,10 +291,16 @@ document.addEventListener('click', e => {
   else if (d.all) { const l = SLOTS.map(([s]) => d.all + '-' + s).filter(uzyte), w = !l.every(i => mam.has(i)); ustaw(l, w); }
   else if (b.id === 'undo' && cofnij) { cofnij(); $('toast').hidden = true; }
   else if (b.id === 'odsw') pobierz(true);
-  else if (b.id === 'skan' || b.id === 'nast') { scrollTo(0, 0); skanuj(); }
+  else if (b.id === 'skan') { scrollTo(0, 0); skanuj('zestaw'); }
+  else if (b.id === 'skanall') { scrollTo(0, 0); skanuj('wszystko'); }
+  else if (b.id === 'skan1' || b.id === 'nast') { scrollTo(0, 0); skanuj('jeden'); }
+  else if (b.id === 'gotowe') koniec();
+  else if (b.id === 'zapomnij') { const a = zal, k = kol; zal = {}; kol = {}; zapZal(); zestaw(); dymek('Skan wyczyszczony', () => { zal = a; kol = k; zapZal(); zestaw(); }); }
   else if (b.id === 'stop') zamknij();
   else if (b.id === 'teraz') terazZdjecie();
   else if (d.ucz) zapamietaj(d.ucz);
+  else if (d.linia !== undefined) naucz(d.s, d.linia);
+  else if (d.czesc) { wymus = wymus === d.czesc ? null : d.czesc; malujPasek(); if (wymus) $('kst').textContent = `Pokaż: ${SN[wymus].toLowerCase()}`; }
   else if (b.id === 'eksp') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ wersja: 1, mam: [...mam], nazwy: nauka })], { type: 'application/json' })); a.download = 'doradca-moj-sprzet.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 });
 $('q').addEventListener('input', sprzet);
