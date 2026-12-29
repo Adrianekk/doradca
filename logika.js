@@ -93,4 +93,40 @@ function uzycie(id) {
   }
   return out.sort((a, b) => (b.naj ? 2 : b.zam ? 0 : 1) - (a.naj ? 2 : a.zam ? 0 : 1));
 }
+/* ---- atrybuty i rekalibracja ---- */
+const ATR = {
+  chc: ['Crit Chance', ['critical hit chance', 'crit chance', 'szansa na trafienie krytyczne']], chd: ['Crit Damage', ['critical hit damage', 'crit damage', 'obrazenia od trafien krytycznych', 'obrazenia krytyczne']],
+  hsd: ['Headshot Damage', ['headshot damage', 'obrazenia od strzalow w glowe', 'obrazenia od trafien w glowe']], wh: ['Weapon Handling', ['weapon handling', 'obsluga broni']],
+  sd: ['Skill Damage', ['skill damage', 'obrazenia umiejetnosci', 'obrazenia od umiejetnosci']], sh: ['Skill Haste', ['skill haste', 'przyspieszenie umiejetnosci']], rs: ['Repair Skills', ['repair skills', 'umiejetnosci naprawcze']],
+  se: ['Status Effects', ['status effects', 'efekty statusu']], reg: ['Armor Regeneration', ['armor regeneration', 'armor regen', 'regeneracja pancerza']], exp: ['Explosive Resistance', ['explosive resistance', 'odpornosc na wybuchy']],
+  hz: ['Hazard Protection', ['hazard protection', 'ochrona przed zagrozeniami']], hp: ['Health', ['health', 'zdrowie']]
+};
+const RDZEN = { r: ['czerwony (Weapon Damage)', ['weapon damage', 'obrazenia broni', 'obrazenia od broni']], y: ['żółty (Skill Tier)', ['skill tier', 'poziom umiejetnosci']], b: ['niebieski (Armor)', ['armor', 'pancerz']] };
+/* Czego build chce na zwykłych atrybutach; brak wpisu = tylko rdzeń i talent */
+const CHCE = { healer: ['rs', 'sh'], foam: ['se', 'sh'], refactor: ['sd', 'sh'], 'hotshot-1': ['hsd', 'wh'], tank: null };
+const chce = z => z in CHCE ? CHCE[z] : ['chc', 'chd'];
+function atrybuty(surowy) {
+  const out = { rdzen: null, atr: [] };
+  for (const l of surowy.split('\n')) {
+    if (!/\d/.test(l)) continue;
+    const t = czysc(l), txt = t.replace(/[0-9 ]+/g, ' ').trim(); if (txt.length < 5) continue;
+    let naj = null;
+    for (const a in ATR) for (const w of ATR[a][1]) { const p = traf([w], t); if (p && (!naj || p + w.length / 200 > naj.p)) naj = { a, p: p + w.length / 200 }; }
+    for (const c of ['r', 'y']) for (const w of RDZEN[c][1]) { const p = traf([w], t); if (p && (!naj || p + w.length / 200 > naj.p)) naj = { c, p: p + w.length / 200 }; }
+    if (!naj && /^(total )?(armor|pancerz|pancerza)( |$)/.test(txt)) naj = { c: 'b' };
+    if (!naj) continue;
+    if (naj.c) out.rdzen = out.rdzen || naj.c; else if (!out.atr.includes(naj.a)) out.atr.push(naj.a);
+  }
+  return out;
+}
+/* Porada pod build: ile zmian trzeba. Jedna = rekalibracja, więcej = szukaj innej sztuki. */
+function porada(id, zid, od) {
+  const r = RZECZ[id], z = ZESTAWY[zid]; if (r.x || r.s === 'w' || (!od.rdzen && !od.atr.length)) return null;
+  const k = SLOTS.findIndex(([s]) => s === r.s), zm = [], w = chce(zid), tal = (z.t || {})[r.s];
+  if (od.rdzen && od.rdzen !== z.core[k]) zm.push('rdzeń na ' + RDZEN[z.core[k]][0]);
+  if (w && r.typ) { const brak = w.filter(a => !od.atr.includes(a)); for (const a of od.atr) if (!w.includes(a)) zm.push(`${ATR[a][0]} na ${ATR[brak.shift() || w[0]][0]}`); }
+  if (tal && r.typ === 'marka' && TALENTY.includes(tal) && !(od.talent || []).includes(tal)) zm.push('talent na ' + tal);
+  return { zid, z, zm };
+}
+function porady(id, od) { return uzycie(id).filter(u => !u.zam).map(u => porada(id, u.zid, od)).filter(Boolean).sort((a, b) => a.zm.length - b.zm.length); }
 if (typeof module !== 'undefined') module.exports = { dobierz, nastepny, ranking, kalendarz, rozpoznaj, uzycie, czysc };

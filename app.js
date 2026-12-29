@@ -103,30 +103,80 @@ const karta = id => { const [k, t, o] = werdykt(id); return `<div class="v ${k}"
 $('pick').addEventListener('change', e => { $('use').innerHTML = e.target.value ? `<div class="ver">${karta(e.target.value)}</div>` : ''; });
 let ocr, url;
 const skrypt = src => new Promise((ok, zle) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = zle; document.head.append(s); });
-async function silnik(postep) {
+async function silnik(log) {
   if (!window.Tesseract) await skrypt('ocr/tesseract.min.js');
   const p = x => new URL(x, document.baseURI).href;
-  return Tesseract.createWorker(['eng', 'pol'], 1, { workerPath: p('ocr/worker.min.js'), corePath: p('ocr/core'), langPath: p('ocr/jezyki'), logger: m => postep(m) });
+  return Tesseract.createWorker(['eng', 'pol'], 1, { workerPath: p('ocr/worker.min.js'), corePath: p('ocr/core'), langPath: p('ocr/jezyki'), logger: log });
 }
-async function obraz(plik) { /* skala szarości, sensowny rozmiar, jasny tekst na ciemnym odwracamy */
-  const b = await createImageBitmap(plik), sk = Math.min(2, 2200 / Math.max(b.width, b.height)), c = document.createElement('canvas');
-  c.width = b.width * sk; c.height = b.height * sk; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0, c.width, c.height);
+function szary(zr, sx, sy, sw, sh, naj) { /* skala szarości, sensowny rozmiar, jasny tekst na ciemnym odwracamy */
+  const sk = Math.min(2, naj / Math.max(sw, sh)), c = document.createElement('canvas');
+  c.width = sw * sk; c.height = sh * sk; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(zr, sx, sy, sw, sh, 0, 0, c.width, c.height);
   const d = x.getImageData(0, 0, c.width, c.height), a = d.data; let s = 0;
   for (let i = 0; i < a.length; i += 4) s += a[i] = a[i + 1] = a[i + 2] = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2];
   if (s / (a.length / 4) < 128) for (let i = 0; i < a.length; i += 4) a[i] = a[i + 1] = a[i + 2] = 255 - a[i];
   x.putImageData(d, 0, 0); return c;
 }
+let postep = () => {};
+async function czytaj(plotno) {
+  ocr = ocr || silnik(m => postep(m)).catch(e => { ocr = null; throw e; });
+  const { data } = await (await ocr).recognize(plotno); return data.text;
+}
+const doradz = (id, od) => { const tu = p => (TRYBY.find(t => t.id === stan.tryb) || TRYBY[0]).z.includes(p.zid) ? 0 : 1, l = id ? porady(id, od).sort((a, b) => tu(a) - tu(b) || a.zm.length - b.zm.length).slice(0, 3) : []; if (!l.length) return '';
+  return `<div><b>Rekalibracja</b><ul>${l.map(p => `<li><b>${esc(p.z.n)}:</b> ${!p.zm.length ? 'nic nie zmieniaj, pasuje' : p.zm.length === 1 ? 'zmień ' + esc(p.zm[0]) : `trzeba ${p.zm.length} zmian (${esc(p.zm.join('; '))}), szukaj lepszej sztuki`}</li>`).join('')}</ul><small class="hint">Odczytano: ${esc([od.rdzen && 'rdzeń ' + RDZEN[od.rdzen][0], ...od.atr.map(a => ATR[a][0])].filter(Boolean).join(', '))}. Sprawdź z ekranem gry.</small></div>`; };
+function pokazWynik(src, tekst, r, zKamery) {
+  const od = { ...atrybuty(tekst), talent: r.talent };
+  $('res').innerHTML = `<div class="ver"><img src="${src}" alt="Odczytany obraz"><div id="kr">${karta(r.id)}</div><div class="in" style="padding-top:0"><div id="rk">${doradz(r.id, od)}</div>${zKamery ? '<button type="button" class="big" id="nast">Skanuj następny</button>' : ''}${r.talent.length ? `<p>Widoczny talent: <b>${r.talent.map(esc).join(', ')}</b></p>` : ''}${!r.id && r.grupa ? `<p>Widzę ${esc(r.grupa.n)}, ale nie wiem, która to część.</p>` : ''}<label for="popr">Zła nazwa? Popraw</label><select id="popr">${pozycje}</select><details><summary>Odczytany tekst</summary><p class="hint" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(tekst.trim() || 'Nic nie odczytano')}</p></details></div></div>`;
+  $('popr').value = r.id || '';
+  $('popr').addEventListener('change', e => { $('kr').innerHTML = karta(e.target.value || null); $('rk').innerHTML = doradz(e.target.value, od); });
+}
+const BLAD = '<div class="wait"><b>Nie udało się odczytać obrazu</b><p class="hint">Sprawdź internet i spróbuj jeszcze raz albo wybierz przedmiot z listy poniżej.</p></div>';
 async function zrzut(plik) {
-  if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(plik);
+  zamknij(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(plik);
   $('res').innerHTML = '<div class="wait"><b id="wt">Przygotowuję odczyt…</b><p class="hint">Za pierwszym razem telefon pobiera moduł odczytu, około 10 MB.</p></div>';
-  const mow = t => { const w = $('wt'); if (w) w.textContent = t; };
-  try {
-    ocr = ocr || silnik(m => m.status === 'recognizing text' ? mow(`Czytam zrzut: ${Math.round(m.progress * 100)}%`) : 0);
-    const w = await ocr, { data } = await w.recognize(await obraz(plik)), r = rozpoznaj(data.text);
-    $('res').innerHTML = `<div class="ver"><img src="${url}" alt="Wybrany zrzut"><div id="kr">${karta(r.id)}</div><div class="in" style="padding-top:0">${r.talent.length ? `<p>Talent na zrzucie: <b>${r.talent.map(esc).join(', ')}</b></p>` : ''}${!r.id && r.grupa ? `<p>Widzę ${esc(r.grupa.n)}, ale nie wiem, która to część.</p>` : ''}<label for="popr">Zła nazwa? Popraw</label><select id="popr">${pozycje}</select><details><summary>Odczytany tekst</summary><p class="hint" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(data.text.trim() || 'Nic nie odczytano')}</p></details></div></div>`;
-    $('popr').value = r.id || '';
-    $('popr').addEventListener('change', e => $('kr').innerHTML = karta(e.target.value || null));
-  } catch (e) { ocr = null; $('res').innerHTML = '<div class="wait"><b>Nie udało się odczytać zrzutu</b><p class="hint">Sprawdź internet i spróbuj jeszcze raz albo wybierz przedmiot z listy poniżej.</p></div>'; }
+  postep = m => { const w = $('wt'); if (w && m.status === 'recognizing text') w.textContent = `Czytam obraz: ${Math.round(m.progress * 100)}%`; };
+  try { const b = await createImageBitmap(plik), t = await czytaj(szary(b, 0, 0, b.width, b.height, 2200)); pokazWynik(url, t, rozpoznaj(t)); }
+  catch { $('res').innerHTML = BLAD; }
+}
+/* ---- aparat na żywo: czyta klatkę za klatką; ta sama nazwa w dwóch z trzech ostatnich odczytów = trafienie ---- */
+let strumien = null, sesja = 0;
+function zamknij() { sesja++; if (strumien) strumien.getTracks().forEach(t => t.stop()); strumien = null; $('wideo').srcObject = null; $('kam').hidden = true; $('skan').hidden = false; }
+function klatka(naj) { /* tylko to, co widać w ramce */
+  const v = $('wideo'), W = v.videoWidth, H = v.videoHeight, k = v.clientWidth / v.clientHeight || .75;
+  const w = Math.min(W, H * k), h = w / k; return [v, (W - w) / 2, (H - h) / 2, w, h, naj];
+}
+const zdjecie = () => { const [v, x, y, w, h] = klatka(), c = document.createElement('canvas'), s = Math.min(1, 900 / Math.max(w, h)); c.width = w * s; c.height = h * s; c.getContext('2d').drawImage(v, x, y, w, h, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .8); };
+async function skanuj() {
+  zamknij(); const ja = sesja, st = t => { if (ja === sesja) $('kst').textContent = t; };
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { dymek('Ta przeglądarka nie udostępnia aparatu. Wybierz plik'); return; }
+  $('res').innerHTML = ''; $('kam').hidden = false; $('skan').hidden = true; st('Włączam aparat…');
+  let s;
+  try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }); }
+  catch (e) { if (ja !== sesja) return; zamknij(); $('res').innerHTML = `<div class="wait"><b>${e.name === 'NotAllowedError' ? 'Brak zgody na aparat' : 'Nie udało się włączyć aparatu'}</b><p class="hint">Zezwól na aparat dla tej strony w ustawieniach przeglądarki i spróbuj jeszcze raz. Możesz też wybrać plik.</p></div>`; return; }
+  if (ja !== sesja) { s.getTracks().forEach(t => t.stop()); return; }
+  strumien = s; const v = $('wideo'); v.srcObject = s; try { await v.play(); } catch {}
+  st(ocr ? 'Szukam nazwy przedmiotu…' : 'Pobieram moduł odczytu, tylko za pierwszym razem…');
+  postep = m => { if (m.status === 'recognizing text') { postep = () => {}; st('Szukam nazwy przedmiotu…'); } };
+  const ost = []; let puste = 0, poprz = null, ile = 0;
+  while (ja === sesja) {
+    if (!v.videoWidth) { await new Promise(r => setTimeout(r, 150)); continue; }
+    let t, kadr;
+    try { kadr = zdjecie(); t = await czytaj(szary(...klatka(1400))); } catch { if (ja === sesja) { zamknij(); $('res').innerHTML = BLAD; } return; }
+    if (ja !== sesja) return;
+    const r = rozpoznaj(t); ost.push(r.id); if (ost.length > 3) ost.shift();
+    if ($('seria').checked && r.id && ost.filter(i => i === r.id).length >= 2) {
+      if (r.id !== poprz) { poprz = r.id; if (!mam.has(r.id)) { ustaw([r.id], true); ile++; } if (navigator.vibrate) navigator.vibrate(80); }
+      st(`${nazwa(r.id)}: jest na liście. Dodano teraz: ${ile}. Pokaż następny przedmiot.`); await new Promise(r => setTimeout(r, 120)); continue;
+    }
+    if (r.id && ost.filter(i => i === r.id).length >= 2) { zamknij(); if (navigator.vibrate) navigator.vibrate(80); pokazWynik(kadr, t, r, true); $('res').scrollIntoView({ block: 'start' }); return; }
+    puste = r.id ? 0 : puste + 1;
+    st(r.id ? `Widzę: ${nazwa(r.id)}. Sprawdzam…` : r.grupa ? `Widzę ${r.grupa.n}, szukam nazwy części…` : puste > 3 ? 'Podejdź bliżej, żeby karta wypełniła ramkę. Trzymaj telefon prosto.' : 'Szukam nazwy przedmiotu…');
+    await new Promise(r => setTimeout(r, 120));
+  }
+}
+async function terazZdjecie() {
+  if (!strumien || !$('wideo').videoWidth) return;
+  const kadr = zdjecie(), p = szary(...klatka(2000)); zamknij(); $('res').innerHTML = '<div class="wait"><b>Czytam zdjęcie…</b></div>';
+  try { const t = await czytaj(p); pokazWynik(kadr, t, rozpoznaj(t), true); } catch { $('res').innerHTML = BLAD; }
 }
 $('file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) zrzut(f); });
 /* ---- nawigacja i zdarzenia ---- */
@@ -135,6 +185,7 @@ function pokaz(t) {
   for (const x of ['zestaw', 'sprzet', 'wydarzenia', 'zdjecie']) $('v-' + x).hidden = x !== stan.tab;
   $('head').hidden = false; $('hero').hidden = $('acts').hidden = stan.tab !== 'zestaw'; $('head').style.paddingBottom = stan.tab === 'zestaw' ? '' : '14px';
   document.querySelectorAll('nav [data-tab]').forEach(b => b.dataset.tab === stan.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (stan.tab !== 'zdjecie' && strumien) zamknij();
   scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
@@ -147,13 +198,16 @@ document.addEventListener('click', e => {
   else if (d.all) { const l = SLOTS.map(([s]) => d.all + '-' + s).filter(uzyte), w = !l.every(i => mam.has(i)); ustaw(l, w); }
   else if (b.id === 'undo' && cofnij) { cofnij(); $('toast').hidden = true; }
   else if (b.id === 'odsw') pobierz(true);
+  else if (b.id === 'skan' || b.id === 'nast') { scrollTo(0, 0); skanuj(); }
+  else if (b.id === 'stop') zamknij();
+  else if (b.id === 'teraz') terazZdjecie();
   else if (b.id === 'eksp') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ wersja: 1, mam: [...mam] })], { type: 'application/json' })); a.download = 'doradca-moj-sprzet.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 });
 $('q').addEventListener('input', sprzet);
 $('imp').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const l = JSON.parse(await f.text()).mam.filter(i => RZECZ[i]); const p = new Set(mam); mam = new Set(l); zapisz(); odmaluj(); dymek(`Wczytano ${l.length} rzeczy`, () => { mam = p; zapisz(); odmaluj(); }); } catch { dymek('To nie jest plik z tej aplikacji'); } });
 $('stan').textContent = `Buildy z poradników GrindOut, LepreStore i LFCarry, stan na ${STAN}. Nieoficjalna aplikacja fanowska.`;
 sprzet(); odmaluj(); wydarzenia(); pokaz(stan.tab); pobierz();
-document.addEventListener('visibilitychange', () => document.hidden || pobierz());
+document.addEventListener('visibilitychange', () => document.hidden ? strumien && zamknij() : pobierz());
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
