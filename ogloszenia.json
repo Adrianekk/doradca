@@ -1,1 +1,96 @@
-{ "pobrano": null, "wpisy": [], "wykryte": [] }
+{
+ "pobrano": "2026-12-29T15:36:15.459Z",
+ "wpisy": [
+  {
+   "tytul": "the division 2 spearfall",
+   "data": "",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/3PTrbamgqs4rzoxSJ3bKQd/the-division-2-spearfall"
+  },
+  {
+   "tytul": "The Division 2: Echoes of Central Park Gets New Challenges and a Limited-Time Discount",
+   "data": "",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/3LLDq9Yg50neq8igZpQUsq/the-division-2-echoes-of-central-park-gets-new-challenges-and-a-limitedtime-discount"
+  },
+  {
+   "tytul": "The Division 2: Polar Light Event Twitch Drops",
+   "data": "",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/5ypyDvJjg2dV5jYquXHtty/the-division-2-polar-light-event-twitch-drops"
+  },
+  {
+   "tytul": "[TUY8S4.1] Polar Light Event, Central Park Updates & More",
+   "data": "",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/3uzDeXIWYA8ppeSIcmr0md/tuy8s41-polar-light-event-central-park-updates-more"
+  },
+  {
+   "tytul": "Survive Fest Returns",
+   "data": "",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/2Hb68bOM0WcYoynpff1ubU/survive-fest-returns"
+  },
+  {
+   "tytul": "The Division 2: Spearfall Season Launch Twitch Drops",
+   "data": "",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/2d5HeiKrddY3JbjYT9QAGF/the-division-2-spearfall-season-launch-twitch-drops"
+  },
+  {
+   "tytul": "Celebrating Our Agents With Veteran Rewards",
+   "data": "",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/7lCywjM0kOmdl90EI9dweB/celebrating-our-agents-with-veteran-rewards"
+  },
+  {
+   "tytul": "endgame specializations black tusks and the fight to reclaim dc",
+   "data": "",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/6X0Ld6JFkCGcB4onjCWMtV/endgame-specializations-black-tusks-and-the-fight-to-reclaim-dc"
+  }
+ ],
+ "wykryte": [
+  {
+   "od": "2026-12-17",
+   "do": "2027-01-07",
+   "nazwa": "Log in anytime",
+   "daje": "Warlords of New York will be free to play for the duration of the event. You’ll need a level 40 character to take part.",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/3uzDeXIWYA8ppeSIcmr0md/tuy8s41-polar-light-event-central-park-updates-more"
+  },
+  {
+   "od": "2026-12-22",
+   "do": "2026-12-29",
+   "nazwa": "SHD XP BOOST",
+   "daje": "Earn 3x SHD XP to level up your SHD Watch and unlock stat bonuses faster.",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/3uzDeXIWYA8ppeSIcmr0md/tuy8s41-polar-light-event-central-park-updates-more"
+  },
+  {
+   "od": "2026-12-29",
+   "do": "2027-01-05",
+   "nazwa": "TECH OVERDRIVE",
+   "daje": "Gain the following skill bonuses during the event.",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/3uzDeXIWYA8ppeSIcmr0md/tuy8s41-polar-light-event-central-park-updates-more"
+  },
+  {
+   "od": "2027-01-05",
+   "do": "2027-01-12",
+   "nazwa": "PROTOTYPE SURGE",
+   "daje": "Earn double Prototype Credits and Prototype Cores from all sources during the event.",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/3uzDeXIWYA8ppeSIcmr0md/tuy8s41-polar-light-event-central-park-updates-more"
+  },
+  {
+   "od": "2027-01-12",
+   "do": "2027-01-19",
+   "nazwa": "EXPERTISE SURGE",
+   "daje": "Earn double the materials used for Expertise upgrades from all sources during the event.",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/3uzDeXIWYA8ppeSIcmr0md/tuy8s41-polar-light-event-central-park-updates-more"
+  },
+  {
+   "od": "2027-01-19",
+   "do": "2027-01-26",
+   "nazwa": "SEASON PASS XP BOOST",
+   "daje": "Earn 3x Season Pass XP to unlock rewards on the Season Pass faster.",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/3uzDeXIWYA8ppeSIcmr0md/tuy8s41-polar-light-event-central-park-updates-more"
+  },
+  {
+   "od": "2027-01-26",
+   "do": "2027-02-02",
+   "nazwa": "VANGUARD OVERDRIVE",
+   "daje": "Gain the following bonuses during the event.",
+   "link": "https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates/3uzDeXIWYA8ppeSIcmr0md/tuy8s41-polar-light-event-central-park-updates-more"
+  }
+ ]
+}
