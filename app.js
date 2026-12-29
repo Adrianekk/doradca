@@ -11,7 +11,10 @@ function zapisz() {
   try { localStorage.setItem(KLUCZ, JSON.stringify({ wersja: 1, mam: [...mam] })); $('save').textContent = 'Zapisane w telefonie'; }
   catch { $('save').textContent = 'Zapis niedostępny'; }
 }
-const nazwa = i => { const r = RZECZ[i]; return r.n + (r.typ ? ', ' + SLOT[r.s].toLowerCase() : ''); };
+const NAUKA = KLUCZ + '-nazwy'; let nauka = (czyt(NAUKA) || []).filter(x => x && x.w && (RZECZ[x.id] || x.set));
+const zapNauka = () => { try { localStorage.setItem(NAUKA, JSON.stringify(nauka)); } catch {} };
+const kr = r => r.pl || r.n, pelna = r => r.pl ? `${r.pl} (${r.n})` : r.n;
+const nazwa = i => { const r = RZECZ[i]; return kr(r) + (r.typ ? ', ' + SLOT[r.s].toLowerCase() : ''); };
 const KOLOR = { r: 'czerwony rdzeń', b: 'niebieski rdzeń', y: 'żółty rdzeń' };
 let cofnij = null, tt;
 function dymek(t, f) { $('toast').firstElementChild.textContent = t; $('undo').hidden = !f; cofnij = f; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 5000); }
@@ -19,12 +22,12 @@ function ustaw(ids, wart, cicho) {
   const przed = new Set(mam);
   ids.forEach(i => wart ? mam.add(i) : mam.delete(i));
   zapisz(); odmaluj();
-  if (!cicho) dymek(ids.length > 1 ? `${wart ? 'Dodano' : 'Usunięto'}: ${RZECZ[ids[0]].n}, ${ids.length} szt.` : `${wart ? 'Dodano' : 'Usunięto'}: ${nazwa(ids[0])}`, () => { mam = przed; zapisz(); odmaluj(); });
+  if (!cicho) dymek(ids.length > 1 ? `${wart ? 'Dodano' : 'Usunięto'}: ${kr(RZECZ[ids[0]])}, ${ids.length} szt.` : `${wart ? 'Dodano' : 'Usunięto'}: ${nazwa(ids[0])}`, () => { mam = przed; zapisz(); odmaluj(); });
 }
 const guzik = (i, t) => `<button type="button" class="tg" data-i="${i}" aria-pressed="${mam.has(i)}">${ik('ok')}${esc(t)}</button>`;
 
 /* ---- Zestaw ---- */
-const wszystkie = () => [...kal.wydarzenia, ...(ogl.wykryte || []).filter(w => !kal.wydarzenia.some(k => czysc(k.nazwa) === czysc(w.nazwa || '')))];
+const wszystkie = () => [...kal.wydarzenia, ...(ogl.wykryte || []).filter(w => !kal.wydarzenia.some(k => czysc(k.nazwa) === czysc(w.nazwa || '') || (k.od === w.od && k.do === w.do)))];
 function zestaw() {
   const tryb = TRYBY.find(t => t.id === stan.tryb) || TRYBY[0], k = kalendarz(wszystkie(), new Date());
   const premia = k.trwa.some(e => e.skill), lista = ranking(tryb, mam, premia);
@@ -38,10 +41,10 @@ function zestaw() {
     : z.set && w.set < 4 ? `Masz ${w.set} z 4 części setu. Bez czterech jego talent nie działa.` : pct === 100 ? 'Komplet. Teraz dopracuj atrybuty.' : 'Ułożone z tego, co masz. Naraz działa jeden egzotyczny ubiór i jedna egzotyczna broń.';
   const wiersz = (s, etyk, opc, wyb, core, tal) => {
     const best = opc[0], r = RZECZ[wyb ? wyb.i : best], kl = r.x ? 'x' : core || 'x', st = wyb ? wyb.st : 'miss';
-    const nazwy = [...new Set(opc.slice(0, 2).map(i => RZECZ[i].n))].join(' lub ');
+    const nazwy = [...new Set(opc.slice(0, 2).map(i => kr(RZECZ[i])))].join(' lub ');
     const cel = wyb && wyb.st === 'alt' ? `Zamiennik. Docelowo: ${nazwy}. ${RZECZ[best].src}` : !wyb ? RZECZ[best].src + (RZECZ[best].q ? ' (sprawdź w grze)' : '') : '';
-    const g = st === 'own' ? guzik(wyb.i, 'Mam') : opc.length === 1 ? guzik(best, 'Mam') : opc.slice(0, 4).map(i => guzik(i, 'Mam ' + RZECZ[i].n.replace(/ (Steelworks|Vyroba|Sombra|Holdings|Defense|Wear)$/, '').replace(', Harris & Co.', ''))).join('');
-    return `<li class="${kl} ${st}"><span class="ic">${ik(s)}</span><div>${!wyb && best === nast ? '<span class="first">Zdobądź najpierw</span>' : ''}<small>${etyk}${r.x ? ' · egzotyk' : core ? ' · ' + KOLOR[core] : ''}</small><b>${esc(wyb ? r.n : nazwy)}</b>${tal ? `<small>${esc(tal)}</small>` : ''}${cel ? `<p class="src">${esc(cel)}</p>` : ''}<div class="acts">${g}</div></div></li>`;
+    const g = st === 'own' ? guzik(wyb.i, 'Mam') : opc.length === 1 ? guzik(best, 'Mam') : opc.slice(0, 4).map(i => guzik(i, 'Mam ' + kr(RZECZ[i]).replace(/ (Steelworks|Vyroba|Sombra|Holdings|Defense|Wear)$/, '').replace(', Harris & Co.', ''))).join('');
+    return `<li class="${kl} ${st}"><span class="ic">${ik(s)}</span><div>${!wyb && best === nast ? '<span class="first">Zdobądź najpierw</span>' : ''}<small>${etyk}${r.x ? ' · egzotyk' : core ? ' · ' + KOLOR[core] : ''}</small><b>${esc(wyb ? kr(r) : nazwy)}</b>${r.pl ? `<small>${esc(r.n)}</small>` : ''}${tal ? `<small>${esc(tal)}</small>` : ''}${cel ? `<p class="src">${esc(cel)}</p>` : ''}<div class="acts">${g}</div></div></li>`;
   };
   const TAL = ['Obliterate', 'Glass Cannon', 'Opportunistic', 'Creeping Death', 'Kinetic Momentum', 'Vigilance', 'Intimidate', 'Unbreakable', 'Adrenaline Rush'];
   let h = '';
@@ -58,9 +61,9 @@ function zestaw() {
 const uzyte = i => NASZE.has(i);
 function sprzet() {
   const f = czysc($('q').value), pas = (...t) => !f || t.some(x => czysc(x).includes(f));
-  const grupa = (t, l) => l.length ? `<h3 class="grp">${t}</h3><div class="list">${l.map(r => guzik(r.id, r.n)).join('')}</div>` : '';
-  const siatka = (t, l) => { const w = l.filter(([, n, al]) => pas(n, ...al)); return w.length ? `<h3 class="grp">${t}</h3>` + w.map(([id, n]) => { const sl = SLOTS.filter(([s]) => uzyte(id + '-' + s)); return `<div class="set"><div class="hd"><b>${esc(n)}</b>${sl.length > 1 ? `<button type="button" class="all" data-all="${id}">Wszystkie</button>` : ''}</div><div class="six">${sl.map(([s, sn]) => `<button type="button" data-i="${id}-${s}" aria-pressed="${mam.has(id + '-' + s)}" aria-label="${esc(n)}, ${sn}">${ik(s)}<span>${{ m: 'Maska', c: 'Kamiz.', b: 'Plecak', g: 'Rękaw.', h: 'Kabura', k: 'Kolana' }[s]}</span></button>`).join('')}</div></div>`; }).join('') : ''; };
-  $('gear').innerHTML = grupa('Broń', BRON.filter(r => pas(r.n))) + grupa('Egzotyki', NAZWANE.filter(r => r.x && pas(r.n))) + grupa('Nazwane', NAZWANE.filter(r => !r.x && pas(r.n))) + siatka('Sety', SETY) + siatka('Marki', MARKI) || '<p class="hint" style="margin-top:16px">Nic takiego nie ma w buildach aplikacji.</p>';
+  const grupa = (t, l) => l.length ? `<h3 class="grp">${t}</h3><div class="list">${l.map(r => guzik(r.id, pelna(r))).join('')}</div>` : '';
+  const siatka = (t, l) => { const w = l.filter(([, n, al]) => pas(n, ...al)); return w.length ? `<h3 class="grp">${t}</h3>` + w.map(([id, n]) => { const sl = SLOTS.filter(([s]) => uzyte(id + '-' + s)); return `<div class="set"><div class="hd"><b>${esc(PL[id] || n)}${PL[id] ? `<small>${esc(n)}</small>` : ''}</b>${sl.length > 1 ? `<button type="button" class="all" data-all="${id}">Wszystkie</button>` : ''}</div><div class="six">${sl.map(([s, sn]) => `<button type="button" data-i="${id}-${s}" aria-pressed="${mam.has(id + '-' + s)}" aria-label="${esc(PL[id] || n)}, ${sn}">${ik(s)}<span>${{ m: 'Maska', c: 'Kamiz.', b: 'Plecak', g: 'Rękaw.', h: 'Kabura', k: 'Kolana' }[s]}</span></button>`).join('')}</div></div>`; }).join('') : ''; };
+  $('gear').innerHTML = grupa('Broń', BRON.filter(r => pas(r.n, r.pl || ''))) + grupa('Egzotyki', NAZWANE.filter(r => r.x && pas(r.n, r.pl || ''))) + grupa('Nazwane', NAZWANE.filter(r => !r.x && pas(r.n, r.pl || ''))) + siatka('Sety', SETY) + siatka('Marki', MARKI) || '<p class="hint" style="margin-top:16px">Nic takiego nie ma w buildach aplikacji.</p>';
 }
 function odmaluj() {
   zestaw();
@@ -89,7 +92,7 @@ async function pobierz(reczne) {
 }
 /* ---- Zrzut ---- */
 const opis = id => { const u = uzycie(id); return u.length ? `<ul>${u.map(x => `<li><b>${esc(x.z.n)}</b>${x.naj ? ', najlepszy wybór' : x.zam ? ', jako zamiennik' : ', pasuje'}${RZECZ[id].s !== 'w' && !RZECZ[id].x ? `. ${KOLOR[x.z.core[SLOTS.findIndex(([s]) => s === RZECZ[id].s)]]}${(x.z.t || {})[RZECZ[id].s] ? ', ' + esc(x.z.t[RZECZ[id].s]) : ''}` : ''}</li>`).join('')}</ul>` : ''; };
-const pozycje = `<option value="">Wybierz przedmiot</option>` + [['Broń', BRON], ['Egzotyki i nazwane', NAZWANE], ...[...SETY, ...MARKI].map(([id, n]) => [n, SLOTS.map(([s]) => RZECZ[id + '-' + s])])].map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(r => `<option value="${r.id}">${esc(r.typ ? r.n + ': ' + SLOT[r.s] : r.n)}</option>`).join('')}</optgroup>`).join('');
+const pozycje = `<option value="">Wybierz przedmiot</option>` + [['Broń', BRON], ['Egzotyki i nazwane', NAZWANE], ...[...SETY, ...MARKI].map(([id, n]) => [PL[id] ? `${PL[id]} (${n})` : n, SLOTS.map(([s]) => RZECZ[id + '-' + s])])].map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(r => `<option value="${r.id}">${esc(r.typ ? kr(r) + ': ' + SLOT[r.s] : pelna(r))}</option>`).join('')}</optgroup>`).join('');
 $('pick').innerHTML = pozycje;
 function werdykt(id) {
   if (!id) return ['moze', 'Nie rozpoznano', 'Wskaż przedmiot na liście poniżej.'];
@@ -122,19 +125,31 @@ async function czytaj(plotno) {
   const { data } = await (await ocr).recognize(plotno); return data.text;
 }
 const doradz = (id, od) => { const tu = p => (TRYBY.find(t => t.id === stan.tryb) || TRYBY[0]).z.includes(p.zid) ? 0 : 1, l = id ? porady(id, od).sort((a, b) => tu(a) - tu(b) || a.zm.length - b.zm.length).slice(0, 3) : []; if (!l.length) return '';
-  return `<div><b>Rekalibracja</b><ul>${l.map(p => `<li><b>${esc(p.z.n)}:</b> ${!p.zm.length ? 'nic nie zmieniaj, pasuje' : p.zm.length === 1 ? 'zmień ' + esc(p.zm[0]) : `trzeba ${p.zm.length} zmian (${esc(p.zm.join('; '))}), szukaj lepszej sztuki`}</li>`).join('')}</ul><small class="hint">Odczytano: ${esc([od.rdzen && 'rdzeń ' + RDZEN[od.rdzen][0], ...od.atr.map(a => ATR[a][0])].filter(Boolean).join(', '))}. Sprawdź z ekranem gry.</small></div>`; };
+  return `<div><b>Rekalibracja</b><ul>${l.map(p => `<li><b>${esc(p.z.n)}:</b> ${!p.zm.length ? 'atrybuty pasują' : p.zm.length === 1 ? 'zmień ' + esc(p.zm[0]) : `trzeba ${p.zm.length} zmian (${esc(p.zm.join('; '))}), szukaj lepszej sztuki`}${p.uw ? `. ${esc(p.uw[0].toUpperCase() + p.uw.slice(1))}` : ''}</li>`).join('')}</ul><small class="hint">Odczytano: ${esc([od.rdzen && 'rdzeń ' + RDZEN[od.rdzen][0], ...od.atr.map(a => ATR[a][0])].filter(Boolean).join(', '))}. Sprawdź z ekranem gry.</small></div>`; };
 function pokazWynik(src, tekst, r, zKamery) {
   const od = { ...atrybuty(tekst), talent: r.talent };
-  $('res').innerHTML = `<div class="ver"><img src="${src}" alt="Odczytany obraz"><div id="kr">${karta(r.id)}</div><div class="in" style="padding-top:0"><div id="rk">${doradz(r.id, od)}</div>${zKamery ? '<button type="button" class="big" id="nast">Skanuj następny</button>' : ''}${r.talent.length ? `<p>Widoczny talent: <b>${r.talent.map(esc).join(', ')}</b></p>` : ''}${!r.id && r.grupa ? `<p>Widzę ${esc(r.grupa.n)}, ale nie wiem, która to część.</p>` : ''}<label for="popr">Zła nazwa? Popraw</label><select id="popr">${pozycje}</select><details><summary>Odczytany tekst</summary><p class="hint" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(tekst.trim() || 'Nic nie odczytano')}</p></details></div></div>`;
+  $('res').innerHTML = `<div class="ver"><img src="${src}" alt="Odczytany obraz"><div id="kr">${karta(r.id)}</div><div class="in" style="padding-top:0"><div id="rk">${doradz(r.id, od)}</div>${zKamery ? '<button type="button" class="big" id="nast">Skanuj następny</button>' : ''}${r.talent.length ? `<p>Widoczny talent: <b>${r.talent.map(esc).join(', ')}</b></p>` : ''}${!r.id && r.grupa ? `<p>Widzę ${esc(r.grupa.n)}, ale nie wiem, która to część.</p>` : ''}<label for="popr">${r.id ? 'Zła nazwa? Popraw' : 'Co to jest? Wskaż na liście'}</label><select id="popr">${pozycje}</select><div id="ucz"></div><details><summary>Odczytany tekst</summary><p class="hint" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(tekst.trim() || 'Nic nie odczytano')}</p></details></div></div>`;
   $('popr').value = r.id || '';
-  $('popr').addEventListener('change', e => { $('kr').innerHTML = karta(e.target.value || null); $('rk').innerHTML = doradz(e.target.value, od); });
+  $('popr').addEventListener('change', e => { $('kr').innerHTML = karta(e.target.value || null); $('rk').innerHTML = doradz(e.target.value, od); ucz(e.target.value, tekst, r); });
+}
+/* Uczenie: użytkownik wskazuje linię z nazwą, aplikacja zapamiętuje ją dla tego przedmiotu lub setu */
+function ucz(id, tekst, r) {
+  const el = $('ucz'); if (!id || id === r.id) { el.innerHTML = ''; return; }
+  const l = [...new Set(tekst.split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(x => czysc(x).replace(/[^a-z]/g, '').length >= 5 && !/\d/.test(x)))].slice(0, 8);
+  el.innerHTML = l.length ? `<p style="margin-top:10px"><b>Zapamiętać na przyszłość?</b> Dotknij linii z nazwą ${RZECZ[id].typ ? 'setu lub marki' : 'przedmiotu'}.</p><div class="acts">${l.map(x => `<button type="button" class="tg" data-ucz="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : '';
+  el.dataset.id = id; el.dataset.slot = r.slot || '';
+}
+function zapamietaj(napis) {
+  const el = $('ucz'), id = el.dataset.id, x = RZECZ[id], w = czysc(napis);
+  nauka = nauka.filter(n => n.w !== w); nauka.push(x.typ && el.dataset.slot ? { w, set: x.set } : { w, id }); zapNauka();
+  el.innerHTML = `<p style="margin-top:10px"><b>Zapamiętane.</b> Następnym razem rozpoznam: ${esc(napis)}</p>`;
 }
 const BLAD = '<div class="wait"><b>Nie udało się odczytać obrazu</b><p class="hint">Sprawdź internet i spróbuj jeszcze raz albo wybierz przedmiot z listy poniżej.</p></div>';
 async function zrzut(plik) {
   zamknij(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(plik);
   $('res').innerHTML = '<div class="wait"><b id="wt">Przygotowuję odczyt…</b><p class="hint">Za pierwszym razem telefon pobiera moduł odczytu, około 10 MB.</p></div>';
   postep = m => { const w = $('wt'); if (w && m.status === 'recognizing text') w.textContent = `Czytam obraz: ${Math.round(m.progress * 100)}%`; };
-  try { const b = await createImageBitmap(plik), t = await czytaj(szary(b, 0, 0, b.width, b.height, 2200)); pokazWynik(url, t, rozpoznaj(t)); }
+  try { const b = await createImageBitmap(plik), t = await czytaj(szary(b, 0, 0, b.width, b.height, 2200)); pokazWynik(url, t, rozpoznaj(t, nauka)); }
   catch { $('res').innerHTML = BLAD; }
 }
 /* ---- aparat na żywo: czyta klatkę za klatką; ta sama nazwa w dwóch z trzech ostatnich odczytów = trafienie ---- */
@@ -162,21 +177,21 @@ async function skanuj() {
     let t, kadr;
     try { kadr = zdjecie(); t = await czytaj(szary(...klatka(1400))); } catch { if (ja === sesja) { zamknij(); $('res').innerHTML = BLAD; } return; }
     if (ja !== sesja) return;
-    const r = rozpoznaj(t); ost.push(r.id); if (ost.length > 3) ost.shift();
+    const r = rozpoznaj(t, nauka); ost.push(r.id); if (ost.length > 3) ost.shift();
     if ($('seria').checked && r.id && ost.filter(i => i === r.id).length >= 2) {
       if (r.id !== poprz) { poprz = r.id; if (!mam.has(r.id)) { ustaw([r.id], true); ile++; } if (navigator.vibrate) navigator.vibrate(80); }
       st(`${nazwa(r.id)}: jest na liście. Dodano teraz: ${ile}. Pokaż następny przedmiot.`); await new Promise(r => setTimeout(r, 120)); continue;
     }
     if (r.id && ost.filter(i => i === r.id).length >= 2) { zamknij(); if (navigator.vibrate) navigator.vibrate(80); pokazWynik(kadr, t, r, true); $('res').scrollIntoView({ block: 'start' }); return; }
     puste = r.id ? 0 : puste + 1;
-    st(r.id ? `Widzę: ${nazwa(r.id)}. Sprawdzam…` : r.grupa ? `Widzę ${r.grupa.n}, szukam nazwy części…` : puste > 3 ? 'Podejdź bliżej, żeby karta wypełniła ramkę. Trzymaj telefon prosto.' : 'Szukam nazwy przedmiotu…');
+    st(r.id ? `Widzę: ${nazwa(r.id)}. Sprawdzam…` : r.grupa ? `Widzę ${r.grupa.n}, szukam nazwy części…` : puste > 3 ? 'Podejdź bliżej, żeby karta wypełniła ramkę. Nie łapie? Kliknij „Zrób zdjęcie teraz” i wskaż przedmiot.' : 'Szukam nazwy przedmiotu…');
     await new Promise(r => setTimeout(r, 120));
   }
 }
 async function terazZdjecie() {
   if (!strumien || !$('wideo').videoWidth) return;
   const kadr = zdjecie(), p = szary(...klatka(2000)); zamknij(); $('res').innerHTML = '<div class="wait"><b>Czytam zdjęcie…</b></div>';
-  try { const t = await czytaj(p); pokazWynik(kadr, t, rozpoznaj(t), true); } catch { $('res').innerHTML = BLAD; }
+  try { const t = await czytaj(p); pokazWynik(kadr, t, rozpoznaj(t, nauka), true); } catch { $('res').innerHTML = BLAD; }
 }
 $('file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) zrzut(f); });
 /* ---- nawigacja i zdarzenia ---- */
@@ -201,10 +216,11 @@ document.addEventListener('click', e => {
   else if (b.id === 'skan' || b.id === 'nast') { scrollTo(0, 0); skanuj(); }
   else if (b.id === 'stop') zamknij();
   else if (b.id === 'teraz') terazZdjecie();
-  else if (b.id === 'eksp') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ wersja: 1, mam: [...mam] })], { type: 'application/json' })); a.download = 'doradca-moj-sprzet.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  else if (d.ucz) zapamietaj(d.ucz);
+  else if (b.id === 'eksp') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ wersja: 1, mam: [...mam], nazwy: nauka })], { type: 'application/json' })); a.download = 'doradca-moj-sprzet.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 });
 $('q').addEventListener('input', sprzet);
-$('imp').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const l = JSON.parse(await f.text()).mam.filter(i => RZECZ[i]); const p = new Set(mam); mam = new Set(l); zapisz(); odmaluj(); dymek(`Wczytano ${l.length} rzeczy`, () => { mam = p; zapisz(); odmaluj(); }); } catch { dymek('To nie jest plik z tej aplikacji'); } });
+$('imp').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const pl = JSON.parse(await f.text()), l = pl.mam.filter(i => RZECZ[i]); if (Array.isArray(pl.nazwy)) { nauka = pl.nazwy.filter(x => x && typeof x.w === 'string' && (RZECZ[x.id] || x.set)); zapNauka(); } const p = new Set(mam); mam = new Set(l); zapisz(); odmaluj(); dymek(`Wczytano ${l.length} rzeczy`, () => { mam = p; zapisz(); odmaluj(); }); } catch { dymek('To nie jest plik z tej aplikacji'); } });
 $('stan').textContent = `Buildy z poradników GrindOut, LepreStore i LFCarry, stan na ${STAN}. Nieoficjalna aplikacja fanowska.`;
 sprzet(); odmaluj(); wydarzenia(); pokaz(stan.tab); pobierz();
 document.addEventListener('visibilitychange', () => document.hidden ? strumien && zamknij() : pobierz());

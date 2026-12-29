@@ -1,5 +1,5 @@
 /* Działanie bez internetu: najpierw sieć, w razie braku zapisana kopia. Moduł odczytu i czcionki od razu z kopii. */
-const V = 'doradca-2';
+const V = 'doradca-3';
 const PLIKI = ['./', 'index.html', 'data.js', 'logika.js', 'app.js', 'wydarzenia.json', 'ogloszenia.json', 'manifest.webmanifest', 'ikona-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(PLIKI))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('doradca-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));

@@ -71,16 +71,19 @@ const traf = (nazwy, tekst) => Math.max(0, ...nazwy.map(czysc).map(w => {
   const b = bledy(w, tekst), ile = 1 - b / w.length; return ile >= .82 ? ile + w.length / 1000 : 0;
 }));
 const SLOWA = { m: ['mask', 'maska'], c: ['chest', 'vest', 'body armor', 'kamizelka', 'napiersnik'], b: ['backpack', 'plecak'], g: ['gloves', 'rekawice', 'rekawiczki'], h: ['holster', 'kabura'], k: ['kneepads', 'knee pads', 'nakolanniki', 'ochraniacze'] };
-function rozpoznaj(surowy) {
+/* wlasne: nazwy, których aplikacja nauczyła się od użytkownika: [{w: napis, id} albo {w: napis, set}] */
+function rozpoznaj(surowy, wlasne = []) {
   const t = czysc(surowy), kand = [];
+  for (const x of wlasne) if (x.id && RZECZ[x.id]) { const p = traf([x.w], t); if (p) kand.push({ id: x.id, p: p + .2 }); }
   for (const r of [...NAZWANE, ...BRON]) { const p = traf([r.n, ...(r.al || [])], t); if (p) kand.push({ id: r.id, p: p + .05 }); }
   let slot = null, sp = 0;
   for (const s in SLOWA) { const p = traf(SLOWA[s], t); if (p > sp) { sp = p; slot = s; } }
   let grupa = null;
   for (const [id, n, al] of [...SETY, ...MARKI]) { const p = traf([n, ...al], t); if (p && (!grupa || p > grupa.p)) grupa = { id, n, p }; }
+  for (const x of wlasne) if (x.set) { const g = [...SETY, ...MARKI].find(g => g[0] === x.set), p = g && traf([x.w], t); if (p) grupa = { id: x.set, n: g[1], p: p + .1 }; }
   if (grupa && slot) kand.push({ id: grupa.id + '-' + slot, p: grupa.p });
   kand.sort((a, b) => b.p - a.p);
-  return { id: kand[0] ? kand[0].id : null, grupa, slot, talent: TALENTY.filter(x => traf([x], t)) };
+  return { id: kand[0] ? kand[0].id : null, grupa, slot, talent: TALENTY.filter(x => traf([x, ...(TALPL[x] || [])], t)) };
 }
 /* Do czego rzecz pasuje */
 function uzycie(id) {
@@ -95,9 +98,9 @@ function uzycie(id) {
 }
 /* ---- atrybuty i rekalibracja ---- */
 const ATR = {
-  chc: ['Crit Chance', ['critical hit chance', 'crit chance', 'szansa na trafienie krytyczne']], chd: ['Crit Damage', ['critical hit damage', 'crit damage', 'obrazenia od trafien krytycznych', 'obrazenia krytyczne']],
-  hsd: ['Headshot Damage', ['headshot damage', 'obrazenia od strzalow w glowe', 'obrazenia od trafien w glowe']], wh: ['Weapon Handling', ['weapon handling', 'obsluga broni']],
-  sd: ['Skill Damage', ['skill damage', 'obrazenia umiejetnosci', 'obrazenia od umiejetnosci']], sh: ['Skill Haste', ['skill haste', 'przyspieszenie umiejetnosci']], rs: ['Repair Skills', ['repair skills', 'umiejetnosci naprawcze']],
+  chc: ['Crit Chance', ['critical hit chance', 'crit chance', 'szansa na trafienie krytyczne']], chd: ['Crit Damage', ['critical hit damage', 'crit damage', 'obrazenia od trafienia krytycznego', 'obrazenia od trafien krytycznych', 'obrazenia krytyczne']],
+  hsd: ['Headshot Damage', ['headshot damage', 'obrazenia od strzalow w glowe', 'obrazenia od trafien w glowe', 'obrazenia od trafienia w glowe']], wh: ['Weapon Handling', ['weapon handling', 'panowanie nad bronia', 'panowania nad bronia']],
+  sd: ['Skill Damage', ['skill damage', 'obrazenia umiejetnosci', 'obrazenia od umiejetnosci']], sh: ['Skill Haste', ['skill haste', 'przyspieszenie umiejetnosci']], rs: ['Repair Skills', ['repair skills', 'naprawa umiejetnosci', 'umiejetnosci naprawcze', 'umiejetnosci naprawy']],
   se: ['Status Effects', ['status effects', 'efekty statusu']], reg: ['Armor Regeneration', ['armor regeneration', 'armor regen', 'regeneracja pancerza']], exp: ['Explosive Resistance', ['explosive resistance', 'odpornosc na wybuchy']],
   hz: ['Hazard Protection', ['hazard protection', 'ochrona przed zagrozeniami']], hp: ['Health', ['health', 'zdrowie']]
 };
@@ -106,7 +109,7 @@ const RDZEN = { r: ['czerwony (Weapon Damage)', ['weapon damage', 'obrazenia bro
 const CHCE = { healer: ['rs', 'sh'], foam: ['se', 'sh'], refactor: ['sd', 'sh'], 'hotshot-1': ['hsd', 'wh'], tank: null };
 const chce = z => z in CHCE ? CHCE[z] : ['chc', 'chd'];
 function atrybuty(surowy) {
-  const out = { rdzen: null, atr: [] };
+  const out = { rdzen: null, atr: [], pl: /obrazenia|szansa|umiejetnosci|pancerz|panowani/.test(czysc(surowy)) };
   for (const l of surowy.split('\n')) {
     if (!/\d/.test(l)) continue;
     const t = czysc(l), txt = t.replace(/[0-9 ]+/g, ' ').trim(); if (txt.length < 5) continue;
@@ -122,11 +125,11 @@ function atrybuty(surowy) {
 /* Porada pod build: ile zmian trzeba. Jedna = rekalibracja, więcej = szukaj innej sztuki. */
 function porada(id, zid, od) {
   const r = RZECZ[id], z = ZESTAWY[zid]; if (r.x || r.s === 'w' || (!od.rdzen && !od.atr.length)) return null;
-  const k = SLOTS.findIndex(([s]) => s === r.s), zm = [], w = chce(zid), tal = (z.t || {})[r.s];
+  const k = SLOTS.findIndex(([s]) => s === r.s), zm = [], w = chce(zid); let uw = ''; const tal = (z.t || {})[r.s];
   if (od.rdzen && od.rdzen !== z.core[k]) zm.push('rdzeń na ' + RDZEN[z.core[k]][0]);
   if (w && r.typ) { const brak = w.filter(a => !od.atr.includes(a)); for (const a of od.atr) if (!w.includes(a)) zm.push(`${ATR[a][0]} na ${ATR[brak.shift() || w[0]][0]}`); }
-  if (tal && r.typ === 'marka' && TALENTY.includes(tal) && !(od.talent || []).includes(tal)) zm.push('talent na ' + tal);
-  return { zid, z, zm };
+  if (tal && r.typ === 'marka' && TALENTY.includes(tal) && !(od.talent || []).includes(tal)) { if (od.pl) uw = 'talent ma być ' + tal + ', sprawdź na karcie'; else zm.push('talent na ' + tal); }
+  return { zid, z, zm, uw };
 }
 function porady(id, od) { return uzycie(id).filter(u => !u.zam).map(u => porada(id, u.zid, od)).filter(Boolean).sort((a, b) => a.zm.length - b.zm.length); }
 if (typeof module !== 'undefined') module.exports = { dobierz, nastepny, ranking, kalendarz, rozpoznaj, uzycie, czysc };

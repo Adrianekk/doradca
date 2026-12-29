@@ -19,6 +19,13 @@ const MARKI = [
   ['providence', 'Providence Defense', ['providence']]
 ];
 
+/* Oficjalne polskie nazwy z not Ubisoftu (pokazywane w aplikacji) */
+const PL = { striker: 'Wyposażenie bojowe Strzelca', negotiator: 'Dylemat negocjatora', future: 'Inicjatywa dla przyszłości', foundry: 'Stalowy Bastion', eclipse: 'Protokół: Zaćmienie',
+  hunter: 'Furia Łowcy', heart: 'Łamacz serc', syscorr: 'Uszkodzenie systemu', coyote: 'Maska Kojota', catharsis: 'Katharsis', memento: 'Pamiątka', picaro: 'Kabura Picaro',
+  capacitor: 'Kondensator', scorpio: 'Skorpion', bluescreen: 'Niebieski ekran' };
+/* Możliwe tłumaczenia, niepotwierdzone: służą tylko do rozpoznawania obrazu */
+const MOZE = { stelmo: ['swietego elma', 'silnik elma'], eagle: ['orlonosz', 'nosiciel orla'], liberty: ['wolnosc'], chatterbox: ['gadula'], foxs: ['modlitwa lisa', 'lisia modlitwa'], contractor: ['rekawice wykonawcy', 'rekawice kontrahenta'],
+  tinkerer: ['majsterkowicz'], equalizer: ['wyrownywacz'], ironwill: ['zelazna wola'], force: ['mnoznik sily'], tipping: ['przewazenie szali', 'przechylanie szali'] };
 const CACHE = 'Exotic Cache u sprzedawcy Countdown (224 Requisition)';
 const NAMED = 'Countdown, The Summit lub punkty kontrolne; też Named Cache (112 Requisition)';
 /* x: egzotyk (naraz jeden ubiór i jedna broń). q: źródło niepotwierdzone. */
@@ -63,11 +70,13 @@ const BRON = [
 ];
 
 /* Rzeczy w jednej mapie: id -> {id,n,s,x,src,q,al,set} */
+for (const l of [NAZWANE, BRON]) for (const w of l) { w.pl = PL[w.id]; w.al = [...(w.al || []), ...(w.pl ? [w.pl] : []), ...(MOZE[w.id] || [])]; }
+for (const w of SETY) w[2] = [...w[2], ...(PL[w[0]] ? [PL[w[0]]] : []), ...(MOZE[w[0]] || [])];
 const RZECZ = {};
 for (const w of BRON) RZECZ[w.id] = { ...w, s: 'w' };
 for (const w of NAZWANE) RZECZ[w.id] = w;
 for (const [list, typ] of [[SETY, 'set'], [MARKI, 'marka']]) for (const [id, n, al] of list) for (const [s, sn] of SLOTS)
-  RZECZ[id + '-' + s] = { id: id + '-' + s, n, s, set: id, typ, al, src: TL(n) + (typ === 'set' ? '. Prototyp: Escalation, gdy set jest w rotacji' : '') + '' };
+  RZECZ[id + '-' + s] = { id: id + '-' + s, n, pl: PL[id], s, set: id, typ, al, src: TL(n) + (typ === 'set' ? '. Prototyp: Escalation, gdy set jest w rotacji' : '') + '' };
 
 const P = (id, slots) => Object.fromEntries([...slots].map(s => [s, [id + '-' + s]]));
 /* Aktywności: kolejność zestawów = ranking. pve: działają tu premie Overdrive. */
@@ -135,4 +144,6 @@ const ZESTAWY = {
 };
 /* Talenty rozpoznawane na zrzucie */
 const TALENTY = ['Obliterate', 'Glass Cannon', 'Kinetic Momentum', 'Unbreakable', 'Vigilance', 'Adrenaline Rush', 'Opportunistic', 'Flatline', 'Frenzy', 'Fast Hands', 'In Sync', 'Determined', 'Intimidate', 'Creeping Death'];
+const TALPL = { Opportunistic: ['idealna okazja', 'okazja'], 'Adrenaline Rush': ['skok adrenaliny'], 'In Sync': ['synchronizacja'], Flatline: ['wyplaszczenie'], Intimidate: ['zastraszanie'], 'Creeping Death': ['nadciagajaca smierc'],
+  'Glass Cannon': ['szklana armata', 'szklane dzialo'], Unbreakable: ['niezniszczalny', 'niezlomny'], 'Kinetic Momentum': ['ped kinetyczny'], Determined: ['zdeterminowany', 'determinacja'], 'Fast Hands': ['szybkie rece'] };
 if (typeof module !== 'undefined') module.exports = { SLOTS, SLOT, SETY, MARKI, NAZWANE, BRON, RZECZ, TRYBY, ZESTAWY, TALENTY };
