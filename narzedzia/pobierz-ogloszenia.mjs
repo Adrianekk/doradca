@@ -1,4 +1,4 @@
-// Uruchamia się raz dziennie w GitHub Actions. Pobiera oficjalne ogłoszenia gry i szuka w nich dat wydarzeń.
+// Uruchamia się raz dziennie w GitHub Actions. Pobiera oficjalne ogłoszenia gry, szuka w nich dat wydarzeń i dołącza dzisiejszy loot z ProtoTrack.gg.
 import { readFile, writeFile } from 'node:fs/promises';
 const UBI = 'https://www.ubisoft.com/en-us/game/the-division/the-division-2/news-updates';
 const STEAM = 'https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=2221490&count=12&maxlength=0';
@@ -32,16 +32,41 @@ export function zUbisoftu(html) {
   }
   return out;
 }
+/* Dzisiejszy loot: dwa pliki tekstowe, które ProtoTrack.gg udostępnia pod „Static Text”. Wiersz ma postać „- Miejsce (frakcja): Loot ⭐”. */
+const LOOT = 'https://prototrack.gg/target-loot/', LOOT_STRONA = LOOT + 'target-loot.php?view=global';
+export function wiersz(l) {
+  const t = l.replace(/^\s*[-•*]\s+/, '').replace(/[⭐★\s]+$/u, '').replace(/\s*\(priority\)$/i, ''), m = t.match(/^(.+?):\s*(Ortiz:\s*\S+)$/i) || t.match(/^(.+):\s+(.+)$/);
+  return m && { m: m[1].replace(/\s*\([^()]*\)\s*$/, '').trim(), l: m[2].trim() };
+}
+export function czytajLoot(txt) {
+  const out = { data: (txt.match(/^Date:\s*(20\d\d-\d\d-\d\d)/m) || [])[1] || '', w: [] }; let r = '', p = '';
+  for (const s of txt.split(/\r?\n/)) {
+    const h = s.match(/^\s*=+\s*(.+?)\s*=+\s*$/); if (h) { r = h[1]; p = ''; continue; }
+    if (/^\s*[-•*]\s+/.test(s)) { const x = wiersz(s); if (x && x.m.length < 80 && x.l.length < 60) out.w.push({ r, p, ...x }); continue; }
+    const n = s.match(/^\s*([^:]+):\s*$/); if (n) p = n[1].trim();
+  }
+  return out;
+}
+export function zlozLoot(esc, mapa) {
+  const e = czytajLoot(esc || ''), g = czytajLoot(mapa || ''), out = { zrodlo: LOOT_STRONA };
+  const mis = e.w.filter(x => /^missions/i.test(x.p)).map(({ m, l }) => ({ m, l })), skr = e.w.filter(x => /cache/i.test(x.p)).map(({ m, l }) => ({ m, l }));
+  if (e.data && mis.length >= 3) out.esc = { data: e.data, misje: mis, skrzynie: skr };
+  const typ = p => /stronghold/i.test(p) ? 'twierdza' : /district/i.test(p) ? 'dzielnica' : /dark zone/i.test(p) ? 'dz' : 'misja';
+  const lista = g.w.filter(x => x.r && !/legendar/i.test(x.r)).map(x => ({ r: x.r, t: typ(x.p), m: x.m, l: x.l }));
+  if (g.data && lista.length >= 20) out.mapa = { data: g.data, lista };
+  return out.esc || out.mapa ? out : null;
+}
 async function main() {
   const we = async (u, json) => { const r = await fetch(u, { headers: { 'user-agent': 'doradca-zestawow (fan app)' }, signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error(u + ' ' + r.status); return json ? r.json() : r.text(); };
   const plik = new URL('../ogloszenia.json', import.meta.url), stare = JSON.parse(await readFile(plik, 'utf8').catch(() => '{}'));
-  let wpisy = [], wykryte = [];
+  let wpisy = [], wykryte = [], loot = null;
+  { const [e, g] = await Promise.allSettled([we(LOOT + 'target-loot-current.txt'), we(LOOT + 'global-target-loot-current.txt')]); for (const x of [e, g]) if (x.reason) console.warn('Loot:', x.reason.message); loot = zlozLoot(e.value, g.value); console.log(loot ? `Loot: ${loot.esc ? loot.esc.data + ', misje ' + loot.esc.misje.length : 'brak Escalation'}; mapa ${loot.mapa ? loot.mapa.data + ', ' + loot.mapa.lista.length : 'brak'}` : 'Loot: nic nie pobrano'); }
   try { const u = zUbisoftu(await we(UBI)).slice(0, 8); for (const w of u.slice(0, 4)) try { wykryte.push(...wykryj(await we(w.link), w.data || new Date(), w.link)); } catch (e) { console.warn(e.message); } wpisy.push(...u); } catch (e) { console.warn('Ubisoft:', e.message); }
   if (!wpisy.length) try { for (const n of (await we(STEAM, true)).appnews.newsitems) { const w = { tytul: n.title, data: new Date(n.date * 1000).toISOString(), link: n.url.replace(/^http:/, 'https:') }; wpisy.push(w); wykryte.push(...wykryj(n.contents, w.data, w.link)); } } catch (e) { console.warn('Steam:', e.message); }
-  if (!wpisy.length) { console.error('Nic nie pobrano, zostawiam poprzedni plik.'); process.exitCode = 1; return; }
+  const nowe = wpisy.length > 0; if (!nowe && !loot) { console.error('Nic nie pobrano, zostawiam poprzedni plik.'); process.exitCode = 1; return; }
   const dzis = new Date().toISOString().slice(0, 10), nazwy = new Set();
   wykryte = [...wykryte, ...(stare.wykryte || [])].filter(e => e.do >= dzis && !nazwy.has(e.nazwa) && nazwy.add(e.nazwa)).slice(0, 20);
-  await writeFile(plik, JSON.stringify({ pobrano: new Date().toISOString(), wpisy: wpisy.slice(0, 8), wykryte }, null, 1) + '\n');
+  await writeFile(plik, JSON.stringify({ pobrano: nowe ? new Date().toISOString() : stare.pobrano || null, wpisy: nowe ? wpisy.slice(0, 8) : stare.wpisy || [], wykryte, loot: loot || stare.loot || null }, null, 1) + '\n');
   console.log(`Ogłoszenia: ${wpisy.length}, wykryte daty: ${wykryte.length}`);
 }
 if (process.argv[1] && import.meta.url.endsWith('/pobierz-ogloszenia.mjs') && process.argv[1].endsWith('pobierz-ogloszenia.mjs')) await main();
