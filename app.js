@@ -18,6 +18,8 @@ const ZAL = KLUCZ + '-zalozone'; let zal = {}, kol = {};
 const zapZal = () => { try { localStorage.setItem(ZAL, JSON.stringify({ zal, kol })); } catch {} };
 const kr = r => r.pl || r.n, pelna = r => r.pl ? `${r.pl} (${r.n})` : r.n;
 const nazwa = i => { const r = RZECZ[i]; return kr(r) + (r.typ ? ', ' + SLOT[r.s].toLowerCase() : ''); };
+/* kolor kafelka jak w grze */
+const rzadkosc = (r, s) => r.x ? 'k-x' : s && zal[s] && zal[s].id === r.id && zal[s].proto ? 'k-p' : r.typ === 'set' ? 'k-s' : 'k-z';
 const KOLOR = { r: 'czerwony rdzeń', b: 'niebieski rdzeń', y: 'żółty rdzeń' };
 let cofnij = null, tt;
 function dymek(t, f) { $('toast').firstElementChild.textContent = t; $('undo').hidden = !f; cofnij = f; $('toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => $('toast').hidden = true, 5000); }
@@ -37,7 +39,7 @@ function zestaw() {
   const w = lista.find(d => d.id === stan.build) || lista[0], z = w.z, nast = nastepny(w.id, mam);
   $('acts').innerHTML = TRYBY.map(t => `<button type="button" data-tryb="${t.id}" aria-pressed="${t === tryb}">${t.n}</button>`).join('');
   const pct = Math.round(w.gotowe * 100);
-  $('sum').innerHTML = `<div class="pct">${pct}%</div><h2>${esc(z.n)}</h2><p>${esc(z.rola)}</p>`;
+  $('sum').innerHTML = `<div class="pct" style="--p:${pct}%">${pct}%</div><h2>${esc(z.n)}</h2><p>${esc(z.rola)}</p>`;
   $('ev').hidden = !k.trwa.length;
   $('ev').innerHTML = `<div class="w">${k.trwa.filter(e => e.skill || !kal.wydarzenia.includes(e) || dzien(e.do) - new Date() < 10 * 864e5).slice(0, 2).map(e => `<span><b>${esc(e.nazwa)} do ${krotko(e.do)}.</b> ${esc(e.rada || e.daje)}</span>`).join('')}</div>`;
   $('note').textContent = !mam.size ? 'Dotknij „Mam” przy rzeczach, które masz. Zestaw dopasuje się sam.'
@@ -47,7 +49,7 @@ function zestaw() {
     const nazwy = [...new Set(opc.slice(0, 2).map(i => kr(RZECZ[i])))].join(' lub ');
     const cel = wyb && wyb.st === 'alt' ? `Zamiennik. Docelowo: ${nazwy}. ${RZECZ[best].src}` : !wyb ? RZECZ[best].src + (RZECZ[best].q ? ' (sprawdź w grze)' : '') : '';
     const g = st === 'own' ? guzik(wyb.i, 'Mam') : opc.length === 1 ? guzik(best, 'Mam') : opc.slice(0, 4).map(i => guzik(i, 'Mam ' + kr(RZECZ[i]).replace(/ (Steelworks|Vyroba|Sombra|Holdings|Defense|Wear)$/, '').replace(', Harris & Co.', ''))).join('');
-    return `<li class="${kl} ${st}"><span class="ic">${ik(s)}</span><div>${!wyb && best === nast ? '<span class="first">Zdobądź najpierw</span>' : ''}<small>${etyk}${r.x ? ' · egzotyk' : core ? ' · ' + KOLOR[core] : ''}</small><b>${esc(wyb ? kr(r) : nazwy)}</b>${r.pl ? `<small>${esc(r.n)}</small>` : ''}${tal ? `<small>${esc(tal)}</small>` : ''}${cel ? `<p class="src">${esc(cel)}</p>` : ''}<div class="acts">${g}</div></div></li>`;
+    return `<li class="${kl} ${st} ${rzadkosc(r, s)}"><span class="ic">${ik(s)}</span><div>${!wyb && best === nast ? '<span class="first">Zdobądź najpierw</span>' : ''}<small>${etyk}${r.x ? ' · egzotyk' : core ? ' · ' + KOLOR[core] : ''}</small><b>${esc(wyb ? kr(r) : nazwy)}</b>${r.pl ? `<small>${esc(r.n)}</small>` : ''}${tal ? `<small>${esc(tal)}</small>` : ''}${cel ? `<p class="src">${esc(cel)}</p>` : ''}<div class="acts">${g}</div></div></li>`;
   };
   const TAL = ['Obliterate', 'Glass Cannon', 'Opportunistic', 'Creeping Death', 'Kinetic Momentum', 'Vigilance', 'Intimidate', 'Unbreakable', 'Adrenaline Rush'];
   let h = '';
@@ -76,7 +78,7 @@ function zmiany(zid) {
     : x.t === 'zmien' ? `<b>Zmień ${esc(x.x)}</b><small>${/modyfik/.test(x.x) ? 'W ekwipunku: Modyfikacja (kwadrat)' : x.proto ? `R2 → Przypisz schemat → ${/^talent/.test(x.x) ? 'Talent' : /rdzeń/.test(x.x) ? 'Rdzeń' : 'Atrybut'} wymienny` : 'Punkt majsterkowicza: rekalibracja. W prototypie R2 → Przypisz schemat'}</small>` : `<small>${esc(DUZA(x.x))}</small>`;
   $('zml').innerHTML = [...p.lista].filter(e => e.n || e.kroki.length || (e.kol && !e.kroki.length)).sort((a, b) => !!b.kroki.length - !!a.kroki.length).map(e => {
     const r = e.n && e.n.id && RZECZ[e.n.id], kl = !e.kroki.length ? 'dobrze ' : '', c = e.kol ? e.kol.rdzen : e.n && e.n.rdzen || 'x';
-    return `<li class="${kl}${c}"><span class="ic">${ik(e.s[0] === 'w' ? 'w' : e.s)}</span><div><small>${SN[e.s]}${r ? ': ' + esc(kr(r)) : e.n ? ': ' + esc(e.n.nap || 'inna część') : ''}</small>${e.kroki.length ? `<ul class="kr">${e.kroki.map(x => `<li>${krok(x)}</li>`).join('')}</ul>` : e.n && !e.n.id ? '<b>Nie znam tej nazwy</b>' : `<b>Zostaw</b>${e.tal ? `<small>Powinna mieć: ${esc(pol(e.tal))}</small>` : ''}`}${wskaz(e)}</div></li>`; }).join('');
+    return `<li class="${kl}${c} ${r ? rzadkosc(r, e.s) : ''}"><span class="ic">${ik(e.s[0] === 'w' ? 'w' : e.s)}</span><div><small>${SN[e.s]}${r ? ': ' + esc(kr(r)) : e.n ? ': ' + esc(e.n.nap || 'inna część') : ''}</small>${e.kroki.length ? `<ul class="kr">${e.kroki.map(x => `<li>${krok(x)}</li>`).join('')}</ul>` : e.n && !e.n.id ? '<b>Nie znam tej nazwy</b>' : `<b>Zostaw</b>${e.tal ? `<small>Powinna mieć: ${esc(pol(e.tal))}</small>` : ''}`}${wskaz(e)}</div></li>`; }).join('');
 }
 /* nieznana część: wskaż, co to jest, a potem linię z nazwą; reszta setu rozpozna się sama */
 const wskaz = e => !e.n || e.s[0] === 'w' ? '' : !e.n.id ? `<select data-wskaz="${e.s}" aria-label="Co to jest: ${SN[e.s]}"><option value="">Wskaż, co to jest</option>${Object.values(RZECZ).filter(r => r.s === e.s).map(r => `<option value="${r.id}">${esc(r.typ ? kr(r) : pelna(r))}</option>`).join('')}</select>`
@@ -116,7 +118,7 @@ const uzyte = i => NASZE.has(i);
 function sprzet() {
   const f = czysc($('q').value), pas = (...t) => !f || t.some(x => czysc(x).includes(f));
   const grupa = (t, l) => l.length ? `<h3 class="grp">${t}</h3><div class="list">${l.map(r => guzik(r.id, pelna(r))).join('')}</div>` : '';
-  const siatka = (t, l) => { const w = l.filter(([, n, al]) => pas(n, ...al)); return w.length ? `<h3 class="grp">${t}</h3>` + w.map(([id, n]) => { const sl = SLOTS.filter(([s]) => uzyte(id + '-' + s)); return `<div class="set"><div class="hd"><b>${esc(PL[id] || n)}${PL[id] ? `<small>${esc(n)}</small>` : ''}</b>${sl.length > 1 ? `<button type="button" class="all" data-all="${id}">Wszystkie</button>` : ''}</div><div class="six">${sl.map(([s, sn]) => `<button type="button" data-i="${id}-${s}" aria-pressed="${mam.has(id + '-' + s)}" aria-label="${esc(PL[id] || n)}, ${sn}">${ik(s)}<span>${{ m: 'Maska', c: 'Kamiz.', b: 'Plecak', g: 'Rękaw.', h: 'Kabura', k: 'Kolana' }[s]}</span></button>`).join('')}</div></div>`; }).join('') : ''; };
+  const siatka = (t, l) => { const w = l.filter(([, n, al]) => pas(n, ...al)); return w.length ? `<h3 class="grp">${t}</h3>` + w.map(([id, n]) => { const sl = SLOTS.filter(([s]) => uzyte(id + '-' + s)); return `<div class="set ${l === SETY ? 'k-s' : 'k-z'}"><div class="hd"><b>${esc(PL[id] || n)}${PL[id] ? `<small>${esc(n)}</small>` : ''}</b>${sl.length > 1 ? `<button type="button" class="all" data-all="${id}">Wszystkie</button>` : ''}</div><div class="six">${sl.map(([s, sn]) => `<button type="button" data-i="${id}-${s}" aria-pressed="${mam.has(id + '-' + s)}" aria-label="${esc(PL[id] || n)}, ${sn}">${ik(s)}<span>${{ m: 'Maska', c: 'Kamiz.', b: 'Plecak', g: 'Rękaw.', h: 'Kabura', k: 'Kolana' }[s]}</span></button>`).join('')}</div></div>`; }).join('') : ''; };
   $('gear').innerHTML = grupa('Broń', BRON.filter(r => pas(r.n, r.pl || ''))) + grupa('Egzotyki', NAZWANE.filter(r => r.x && pas(r.n, r.pl || ''))) + grupa('Nazwane', NAZWANE.filter(r => !r.x && pas(r.n, r.pl || ''))) + siatka('Sety', SETY) + siatka('Marki', MARKI) || '<p class="hint" style="margin-top:16px">Nic takiego nie ma w buildach aplikacji.</p>';
 }
 function odmaluj() {
