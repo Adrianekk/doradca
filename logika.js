@@ -133,7 +133,7 @@ function porada(id, zid, od) {
   const k = SLOTS.findIndex(([s]) => s === r.s), zm = [], w = chce(zid); let uw = ''; const tal = (z.t || {})[r.s];
   if (od.rdzen && od.rdzen !== z.core[k]) zm.push('rdzeń na ' + RDZEN[z.core[k]][0]);
   if (w && r.typ) { const brak = w.filter(a => !od.atr.includes(a)); for (const a of od.atr) if (!w.includes(a)) zm.push(`${ATR[a][0]} na ${ATR[brak.shift() || w[0]][0]}`); }
-  if (tal && r.typ === 'marka' && TALENTY.includes(tal) && !(od.talent || []).includes(tal)) { if (od.pl) uw = 'talent ma być ' + tal + ', sprawdź na karcie'; else zm.push('talent na ' + tal); }
+  if (tal && r.typ === 'marka' && TALENTY.includes(tal) && !(od.talent || []).includes(tal)) { if (od.pl) uw = 'talent ma być ' + talN(tal) + ', sprawdź na karcie'; else zm.push('talent na ' + talN(tal)); }
   return { zid, z, zm, uw };
 }
 function porady(id, od) { return uzycie(id).filter(u => !u.zam).map(u => porada(id, u.zid, od)).filter(Boolean).sort((a, b) => a.zm.length - b.zm.length); }
@@ -260,18 +260,18 @@ function rada(id, zid, od) {
 const dobaLootu = d => new Date(d.getTime() - 8 * 36e5).toISOString().slice(0, 10);
 const LSLOT = { m: ['mask'], c: ['chest', 'chest piece', 'body armor', 'vest'], b: ['backpack'], g: ['glove'], h: ['holster'], k: ['kneepad'] };
 const LSPL = { m: 'Maski', c: 'Kamizelki', b: 'Plecaki', g: 'Rękawice', h: 'Kabury', k: 'Nakolanniki' };
-const LBRON = [['ar', /^(assault rifles?|ars?)$/, 'Karabiny szturmowe', /karabiny szturmowe/], ['mmr', /^(marksman rifles?|mmrs?)$/, 'Karabiny wyborowe', /karabiny wyborowe/], ['rifle', /^rifles?$/, 'Karabiny', /karabiny(?! szturmowe| wyborowe)/], ['smg', /^(sub ?machine guns?|smgs?)$/, 'Pistolety maszynowe', /smg/i], ['lmg', /^(light machine guns?|lmgs?)$/, 'LMG', /lmg/i], ['shotgun', /^shotguns?$/, 'Strzelby', /strzelby/], ['pistol', /^pistols?$/, 'Pistolety', /pistolety/]];
+const LBRON = [['ar', /^(assault rifles?|ars?)$/, 'Karabinki szturmowe', /karabinki szturmowe/], ['mmr', /^(marksman rifles?|mmrs?)$/, 'Karabiny wyborowe', /karabiny wyborowe/], ['rifle', /^rifles?$/, 'Karabiny', /karabiny(?! szturmowe| wyborowe)/], ['smg', /^(sub ?machine guns?|smgs?)$/, 'Pistolety maszynowe', /pistolety maszynowe/], ['lmg', /^(light machine guns?|lmgs?)$/, 'LKM', /LKM/], ['shotgun', /^shotguns?$/, 'Strzelby', /strzelby/], ['pistol', /^pistols?$/, 'Pistolety', /pistolety(?! maszynowe)/]];
 function lootCo(nazwa) {
   const c = czysc(nazwa), poc = (a, b) => a === b || a.startsWith(b + ' ') || b.startsWith(a + ' ');
-  for (const [lista, typ] of [[SETY, 'set'], [MARKI, 'marka']]) { const x = lista.find(([, n]) => poc(c, czysc(n))); if (x) return { typ, id: x[0], pl: PL[x[0]] || x[1] }; }
+  for (const [lista, typ] of [[SETY, 'set'], [MARKI, 'marka']]) { const x = lista.find(([, n]) => poc(c, czysc(n))); if (x) return { typ, id: x[0], pl: imie(x[0], x[1]) }; }
   for (const s in LSLOT) if (LSLOT[s].some(w => c === w || c === w + 's')) return { typ: 'slot', id: s, pl: LSPL[s] };
   const b = LBRON.find(([, r]) => r.test(c)); if (b) return { typ: 'bron', id: b[0], pl: b[2] };
   if (/^gear mods?$/.test(c)) return { typ: 'mod', id: 'gear', pl: 'Modyfikacje sprzętu' };
   if (/^skill mods?$/.test(c)) return { typ: 'mod', id: 'skill', pl: 'Modyfikacje umiejętności' };
-  return { typ: 'inne', id: c, pl: nazwa };
+  return { typ: 'inne', id: c, pl: LPL[c] || nazwa };
 }
 const zLootu = (i, co) => { const r = RZECZ[i], src = r.src || ''; if (/Tylko ze schematu/.test(src)) return false;
-  return co.typ === 'set' || co.typ === 'marka' ? r.set === co.id : co.typ === 'slot' ? r.s === co.id && new RegExp('targeted loot na ' + LSPL[co.id], 'i').test(src) : co.typ === 'bron' ? r.s === 'w' && /targeted loot/i.test(src) && LBRON.find(b => b[0] === co.id)[3].test(src) : false; };
+  return co.typ === 'set' || co.typ === 'marka' ? r.set === co.id : co.typ === 'slot' ? r.s === co.id && new RegExp('łup docelowy na ' + LSPL[co.id], 'i').test(src) : co.typ === 'bron' ? r.s === 'w' && /łup docelowy/i.test(src) && LBRON.find(b => b[0] === co.id)[3].test(src) : false; };
 /* Co z dzisiejszej listy przyda się do buildu: najpierw braki, potem lepsze sztuki tego, co już jest */
 function lootDnia(loot, zid, mam, teraz) {
   const dzis = dobaLootu(teraz), l = loot || {}, esc = l.esc && l.esc.data === dzis ? l.esc : null, mapa = l.mapa && l.mapa.data === dzis ? l.mapa : null;

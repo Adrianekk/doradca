@@ -131,6 +131,7 @@ section:not(#v-zestaw)>.w>.t:first-child>h2{border-top:0;padding-top:0;backgroun
     <div class="t"><h2>Co założyć</h2><p class="hint" id="note"></p><ul class="rows" id="slots"></ul></div>
     <div class="t"><h2 id="alth">Inne zestawy</h2><div class="alts" id="alts"></div></div>
     <p class="hint" style="padding-top:22px"><span id="stan"></span> Miejsca oznaczone „sprawdź w grze” nie są potwierdzone.</p>
+    <p class="hint" style="padding-top:8px">* moje tłumaczenie, w grze nazwa może być inna. Zeskanuj taki przedmiot i wskaż jego nazwę na karcie, a gwiazdka zniknie.</p>
   </div>
 </section>
 
@@ -152,7 +153,8 @@ section:not(#v-zestaw)>.w>.t:first-child>h2{border-top:0;padding-top:0;backgroun
 </style>
 <section id="v-sprzet" hidden><div class="w">
   <div class="t"><h2>Mój sprzęt</h2><p class="hint"><span id="cnt"></span> Zaznacz, co masz w ekwipunku lub skrytce. Lista zawiera rzeczy używane w buildach aplikacji.</p>
-  <input id="q" type="search" placeholder="Szukaj, np. Striker" aria-label="Szukaj sprzętu" autocomplete="off"></div>
+  <p class="hint" style="margin-top:6px">* moje tłumaczenie, w grze nazwa może być inna. Zeskanuj taki przedmiot i wskaż jego nazwę na karcie, a gwiazdka zniknie.</p>
+  <input id="q" type="search" placeholder="Szukaj, np. Strzelec" aria-label="Szukaj sprzętu" autocomplete="off"></div>
   <div id="gear"></div>
   <div class="t"><h2>Kopia zapasowa</h2><p class="hint">Sprzęt jest zapisany tylko w tym telefonie. Zapisz plik, zanim wyczyścisz przeglądarkę lub zmienisz urządzenie.</p>
   <div class="tools"><button type="button" class="tg" id="eksp">Zapisz do pliku</button><label class="tg" for="imp" style="min-height:44px;cursor:pointer">Wczytaj z pliku</label><input id="imp" type="file" accept="application/json,.json" style="position:absolute;width:1px;height:1px;opacity:0"></div></div>
@@ -173,7 +175,7 @@ a{color:inherit;text-underline-offset:3px}
 </style>
 <section id="v-wydarzenia" hidden><div class="w">
   <div class="t"><h2 id="sez">Wydarzenia</h2><p class="hint" id="kiedy"></p><div class="tools"><button type="button" class="tg" id="odsw">Odśwież</button></div><ul class="cal" id="cal"></ul></div>
-  <div class="t" id="lt"><h2>Loot na dziś</h2><p class="hint" id="lto"></p><div id="ltl"></div></div>
+  <div class="t" id="lt"><h2>Loot na dziś</h2><p class="hint" id="lto"></p><p class="hint" style="margin-top:4px">* moje tłumaczenie, w grze nazwa może być inna. Marki sprzętu mają w grze oryginalne nazwy.</p><div id="ltl"></div></div>
   <div class="t"><h2>Sprzedawcy</h2><p class="hint">Nowa oferta wchodzi we wtorki rano. Pełna lista z atrybutami i cenami jest na <a href="https://shd.gg/d2/vendors" target="_blank" rel="noopener">shd.gg</a>.</p></div>
   <div class="t"><h2>Ogłoszenia gry</h2><p class="hint" id="ogh"></p><ul class="cal" id="ogl"></ul></div>
 </div></section>

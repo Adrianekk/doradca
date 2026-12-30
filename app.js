@@ -12,11 +12,14 @@ function zapisz() {
   catch { $('save').textContent = 'Zapis niedostępny'; }
 }
 const NAUKA = KLUCZ + '-nazwy'; let nauka = (czyt(NAUKA) || []).filter(x => x && x.w && (RZECZ[x.id] || x.set));
-const zapNauka = () => { try { localStorage.setItem(NAUKA, JSON.stringify(nauka)); } catch {} };
+/* nazwa wskazana na karcie zastępuje tłumaczenie z gwiazdką */
+const nazwyZGry = () => { for (const k in UZ) delete UZ[k]; for (const x of nauka) { const k = x.set || x.id, o = (x.o || '').replace(/^[^\p{L}]+|[^\p{L}\d.)]+$/gu, ''); if (WL[k] && o.length > 3) UZ[k] = o; } };
+const zapNauka = () => { try { localStorage.setItem(NAUKA, JSON.stringify(nauka)); } catch {} nazwyZGry(); sprzet(); };
+nazwyZGry();
 const ZAL = KLUCZ + '-zalozone'; let zal = {}, kol = {};
 { const x = czyt(ZAL) || {}; for (const s in x.zal || {}) if (x.zal[s] && (!x.zal[s].id || RZECZ[x.zal[s].id])) zal[s] = x.zal[s]; kol = x.kol || {}; }
 const zapZal = () => { try { localStorage.setItem(ZAL, JSON.stringify({ zal, kol })); } catch {} };
-const kr = r => r.pl || r.n, pelna = r => r.pl ? `${r.pl} (${r.n})` : r.n;
+const kr = r => imie(r.set || r.id, r.n), pelna = r => kr(r) !== r.n ? `${kr(r)} (${r.n})` : r.n;
 const nazwa = i => { const r = RZECZ[i]; return kr(r) + (r.typ ? ', ' + SLOT[r.s].toLowerCase() : ''); };
 /* kolor kafelka jak w grze */
 const rzadkosc = (r, s) => r.x ? 'k-x' : s && zal[s] && zal[s].id === r.id && zal[s].proto ? 'k-p' : r.typ === 'set' ? 'k-s' : 'k-z';
@@ -41,7 +44,7 @@ function zestaw() {
   const pct = Math.round(w.gotowe * 100);
   $('sum').innerHTML = `<div class="pct" style="--p:${pct}%">${pct}%</div><h2>${esc(z.n)}</h2><p>${esc(z.rola)}</p>`;
   $('ev').hidden = !k.trwa.length;
-  $('ev').innerHTML = `<div class="w">${k.trwa.filter(e => e.skill || !kal.wydarzenia.includes(e) || dzien(e.do) - new Date() < 10 * 864e5).slice(0, 2).map(e => `<span><b>${esc(e.nazwa)} do ${krotko(e.do)}.</b> ${esc(e.rada || e.daje)}</span>`).join('')}</div>`;
+  $('ev').innerHTML = `<div class="w">${k.trwa.filter(e => e.skill || !kal.wydarzenia.includes(e) || dzien(e.do) - new Date() < 10 * 864e5).slice(0, 2).map(e => `<span><b>${esc(e.pl || e.nazwa)} do ${krotko(e.do)}.</b> ${esc(e.rada || e.daje)}</span>`).join('')}</div>`;
   $('note').textContent = !mam.size ? 'Dotknij „Mam” przy rzeczach, które masz. Zestaw dopasuje się sam.'
     : z.set && w.set < 4 ? `Masz ${w.set} z 4 części setu. Bez czterech jego talent nie działa.` : pct === 100 ? 'Komplet. Teraz dopracuj atrybuty.' : 'Ułożone z tego, co masz. Naraz działa jeden egzotyczny ubiór i jedna egzotyczna broń.';
   const wiersz = (s, etyk, opc, wyb, core, tal) => {
@@ -49,13 +52,13 @@ function zestaw() {
     const nazwy = [...new Set(opc.slice(0, 2).map(i => kr(RZECZ[i])))].join(' lub ');
     const cel = wyb && wyb.st === 'alt' ? `Zamiennik. Docelowo: ${nazwy}. ${RZECZ[best].src}` : !wyb ? RZECZ[best].src + (RZECZ[best].q ? ' (sprawdź w grze)' : '') : '';
     const g = st === 'own' ? guzik(wyb.i, 'Mam') : opc.length === 1 ? guzik(best, 'Mam') : opc.slice(0, 4).map(i => guzik(i, 'Mam ' + kr(RZECZ[i]).replace(/ (Steelworks|Vyroba|Sombra|Holdings|Defense|Wear)$/, '').replace(', Harris & Co.', ''))).join('');
-    return `<li class="${kl} ${st} ${rzadkosc(r, s)}"><span class="ic">${ik(s)}</span><div>${!wyb && best === nast ? '<span class="first">Zdobądź najpierw</span>' : ''}<small>${etyk}${r.x ? ' · egzotyk' : core ? ' · ' + KOLOR[core] : ''}</small><b>${esc(wyb ? kr(r) : nazwy)}</b>${r.pl ? `<small>${esc(r.n)}</small>` : ''}${tal ? `<small>${esc(tal)}</small>` : ''}${cel ? `<p class="src">${esc(cel)}</p>` : ''}<div class="acts">${g}</div></div></li>`;
+    return `<li class="${kl} ${st} ${rzadkosc(r, s)}"><span class="ic">${ik(s)}</span><div>${!wyb && best === nast ? '<span class="first">Zdobądź najpierw</span>' : ''}<small>${etyk}${r.x ? ' · egzotyk' : core ? ' · ' + KOLOR[core] : ''}</small><b>${esc(wyb ? kr(r) : nazwy)}</b>${kr(r) !== r.n ? `<small>${esc(r.n)}</small>` : ''}${tal ? `<small>${esc(tal)}</small>` : ''}${cel ? `<p class="src">${esc(cel)}</p>` : ''}<div class="acts">${g}</div></div></li>`;
   };
   const TAL = ['Obliterate', 'Glass Cannon', 'Opportunistic', 'Creeping Death', 'Kinetic Momentum', 'Vigilance', 'Intimidate', 'Unbreakable', 'Adrenaline Rush'];
   let h = '';
   if (z.w1) h += wiersz('w', 'Broń główna', z.w1, w.w1 && { i: w.w1, st: 'own' }, '', pol(z.w1t));
   if (z.w2) h += wiersz('w', 'Broń druga', z.w2, w.w2 && { i: w.w2, st: 'own' }, '', pol(z.w2t));
-  SLOTS.forEach(([s, n], j) => { const t = (z.t || {})[s]; h += wiersz(s, n, z.s[s], w.sloty[s], z.core[j], t && (TAL.includes(t) ? 'Talent: ' + t : pol(t))); });
+  SLOTS.forEach(([s, n], j) => { const t = (z.t || {})[s]; h += wiersz(s, n, z.s[s], w.sloty[s], z.core[j], t && (TAL.includes(t) ? 'Talent: ' + talN(t) : pol(t))); });
   $('slots').innerHTML = h; zmiany(w.id); lootKarta(w.id); lootLista(w.id); $('por2').innerHTML = opcjeB(w.id);
   SLOTS.forEach(([s], j) => { const o = w.sloty[s], g = $('f-' + s); g.setAttribute('class', o ? (RZECZ[o.i].x ? 'x' : z.core[j]) : 'miss'); });
   $('facts').innerHTML = [['Statystyki', pol(z.stat)], ['Rdzenie', z.rdz], ['Umiejętności', z.um], ['Specjalizacja', z.spec]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
@@ -63,7 +66,7 @@ function zestaw() {
   $('alts').innerHTML = lista.map(d => `<button type="button" data-build="${d.id}" aria-pressed="${d === w}"><b>${esc(d.z.n)}</b><span>${Math.round(d.gotowe * 100)}%</span><small>${esc(d.z.rola)}${premia && d.z.skill && tryb.pve ? ' · teraz z premią wydarzenia' : ''}</small><i style="--p:${Math.round(d.gotowe * 100)}%"></i></button>`).join('');
 }
 /* nazwy z poradników na polskie z gry */
-const PO = [['Crit Chance', 'szansa na trafienie krytyczne'], ['Crit Damage', 'obrażenia od trafienia krytycznego'], ['Headshot Damage', 'obrażenia od trafienia w głowę'], ['Weapon Handling', 'panowanie nad bronią'], ['Skill Damage', 'obrażenia od umiejętności'], ['Skill Haste', 'przyspieszenie umiejętności'], ['Repair Skills', 'naprawa umiejętności'], ['Status Effects', 'efekty statusu'], ['Protection from Elites', 'ochrona przed elitami'], ['Damage to Armor', 'uszkodzenia pancerza']];
+const PO = [['Crit Chance', 'szansa na trafienie krytyczne'], ['Crit Damage', 'obrażenia od trafienia krytycznego'], ['Headshot Damage', 'obrażenia od trafienia w głowę'], ['Weapon Handling', 'panowanie nad bronią'], ['Skill Damage', 'obrażenia od umiejętności'], ['Skill Haste', 'przyspieszenie umiejętności'], ['Repair Skills', 'naprawa umiejętności'], ['Status Effects', 'efekty statusu'], ['Protection from Elites', 'ochrona przed elitami'], ['Damage to Armor', 'uszkodzenia pancerza'], ...Object.entries(TALN)];
 const pol = t => { let x = t || ''; for (const [a, b] of PO) x = x.replaceAll(a, b); return x && x[0].toUpperCase() + x.slice(1); };
 /* ---- Co zmienić ---- */
 const opcjeB = zid => TRYBY.map(t => `<optgroup label="${t.n}">${t.z.map(i => `<option value="${t.id}:${i}"${t.id === stan.tryb && i === zid ? ' selected' : ''}>${esc(ZESTAWY[i].n)}</option>`).join('')}</optgroup>`).join('');
@@ -86,7 +89,7 @@ const wskaz = e => !e.n || e.s[0] === 'w' ? '' : !e.n.id ? `<select data-wskaz="
 function naucz(s, napis) {
   const n = zal[s], r = RZECZ[n.id], w = czysc(napis), linie = n.linie; delete n.linie; let ile = 0;
   if (w) {
-    nauka = nauka.filter(x => x.w !== w); nauka.push(r.typ ? { w, set: r.set } : { w, id: r.id }); zapNauka();
+    nauka = nauka.filter(x => x.w !== w); nauka.push({ w, o: napis, ...(r.typ ? { set: r.set } : { id: r.id }) }); zapNauka();
     for (const x in zal) if (!zal[x].id && zal[x].linie) { const q = rozpoznaj(zal[x].linie.join('\n'), nauka, x); if (q.id) { zal[x].id = q.id; delete zal[x].linie; mam.add(q.id); ile++; } }
     dymek(ile ? `Zapamiętane. Rozpoznałem też ${ile} ${ile === 1 ? 'inną część' : 'inne części'}` : 'Zapamiętane na przyszłość');
   }
@@ -118,8 +121,8 @@ const uzyte = i => NASZE.has(i);
 function sprzet() {
   const f = czysc($('q').value), pas = (...t) => !f || t.some(x => czysc(x).includes(f));
   const grupa = (t, l) => l.length ? `<h3 class="grp">${t}</h3><div class="list">${l.map(r => guzik(r.id, pelna(r))).join('')}</div>` : '';
-  const siatka = (t, l) => { const w = l.filter(([, n, al]) => pas(n, ...al)); return w.length ? `<h3 class="grp">${t}</h3>` + w.map(([id, n]) => { const sl = SLOTS.filter(([s]) => uzyte(id + '-' + s)); return `<div class="set ${l === SETY ? 'k-s' : 'k-z'}"><div class="hd"><b>${esc(PL[id] || n)}${PL[id] ? `<small>${esc(n)}</small>` : ''}</b>${sl.length > 1 ? `<button type="button" class="all" data-all="${id}">Wszystkie</button>` : ''}</div><div class="six">${sl.map(([s, sn]) => `<button type="button" data-i="${id}-${s}" aria-pressed="${mam.has(id + '-' + s)}" aria-label="${esc(PL[id] || n)}, ${sn}">${ik(s)}<span>${{ m: 'Maska', c: 'Kamiz.', b: 'Plecak', g: 'Rękaw.', h: 'Kabura', k: 'Kolana' }[s]}</span></button>`).join('')}</div></div>`; }).join('') : ''; };
-  $('gear').innerHTML = grupa('Broń', BRON.filter(r => pas(r.n, r.pl || ''))) + grupa('Egzotyki', NAZWANE.filter(r => r.x && pas(r.n, r.pl || ''))) + grupa('Nazwane', NAZWANE.filter(r => !r.x && pas(r.n, r.pl || ''))) + siatka('Sety', SETY) + siatka('Marki', MARKI) || '<p class="hint" style="margin-top:16px">Nic takiego nie ma w buildach aplikacji.</p>';
+  const siatka = (t, l) => { const w = l.filter(([id, n, al]) => pas(n, imie(id, n), ...al)); return w.length ? `<h3 class="grp">${t}</h3>` + w.map(([id, n]) => { const sl = SLOTS.filter(([s]) => uzyte(id + '-' + s)); return `<div class="set ${l === SETY ? 'k-s' : 'k-z'}"><div class="hd"><b>${esc(imie(id, n))}${imie(id, n) !== n ? `<small>${esc(n)}</small>` : ''}</b>${sl.length > 1 ? `<button type="button" class="all" data-all="${id}">Wszystkie</button>` : ''}</div><div class="six">${sl.map(([s, sn]) => `<button type="button" data-i="${id}-${s}" aria-pressed="${mam.has(id + '-' + s)}" aria-label="${esc(imie(id, n))}, ${sn}">${ik(s)}<span>${{ m: 'Maska', c: 'Kamiz.', b: 'Plecak', g: 'Rękaw.', h: 'Kabura', k: 'Kolana' }[s]}</span></button>`).join('')}</div></div>`; }).join('') : ''; };
+  $('gear').innerHTML = grupa('Broń', BRON.filter(r => pas(r.n, kr(r)))) + grupa('Egzotyki', NAZWANE.filter(r => r.x && pas(r.n, kr(r)))) + grupa('Nazwane', NAZWANE.filter(r => !r.x && pas(r.n, kr(r)))) + siatka('Sety', SETY) + siatka('Marki', MARKI) || '<p class="hint" style="margin-top:16px">Nic takiego nie ma w buildach aplikacji.</p>';
 }
 function odmaluj() {
   zestaw();
@@ -129,7 +132,7 @@ function odmaluj() {
 }
 /* ---- Wydarzenia ---- */
 const plDzien = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }); };
-const li = (e, now) => `<li class="${now ? 'now' : ''}"><div class="d">${krotko(e.od)}<small>do ${krotko(e.do)}</small></div><div><b>${esc(e.nazwa)}</b>${esc(e.daje || '')}${e.rada ? `<small style="display:block;margin-top:4px;font-size:15px">${esc(e.rada)}</small>` : ''}${/^https:\/\//.test(e.link || '') ? `<small style="display:block;margin-top:4px;font-size:15px">Wykryte automatycznie, <a href="${esc(e.link)}" target="_blank" rel="noopener">sprawdź w ogłoszeniu</a></small>` : ''}</div></li>`;
+const li = (e, now) => `<li class="${now ? 'now' : ''}"><div class="d">${krotko(e.od)}<small>do ${krotko(e.do)}</small></div><div><b>${esc(e.pl || e.nazwa)}</b>${e.pl ? `<small>${esc(e.nazwa)}</small>` : ''}${esc(e.daje || '')}${e.rada ? `<small style="display:block;margin-top:4px;font-size:15px">${esc(e.rada)}</small>` : ''}${/^https:\/\//.test(e.link || '') ? `<small style="display:block;margin-top:4px;font-size:15px">Wykryte automatycznie, <a href="${esc(e.link)}" target="_blank" rel="noopener">sprawdź w ogłoszeniu</a></small>` : ''}</div></li>`;
 function wydarzenia() {
   const k = kalendarz(wszystkie(), new Date());
   $('sez').textContent = kal.sezon ? 'Sezon ' + kal.sezon : 'Wydarzenia';
@@ -139,9 +142,12 @@ function wydarzenia() {
   $('ogl').innerHTML = (ogl.wpisy || []).filter(w => /^https:\/\//.test(w.link)).map(w => `<li style="grid-template-columns:minmax(0,1fr)"><div><b><a href="${esc(w.link)}" target="_blank" rel="noopener">${esc(w.tytul)}</a></b><small>${esc(plDzien(w.data))}</small></div></li>`).join('');
 }
 /* ---- Loot na dziś ---- */
-const REG = { 'Washington, D.C.': 'Waszyngton', 'New York': 'Nowy Jork' }, MIEJ = { 'The Pentagon': 'Pentagon', 'Capitol Building': 'Kapitol', 'DARPA Research Labs': 'Laboratoria badawcze DARPA' };
-const miejsce = m => MIEJ[m] || m, godzLootu = () => new Date(new Date().setUTCHours(8, 0, 0, 0)).toLocaleTimeString('pl-PL', { hour: 'numeric', minute: '2-digit' });
-const gdzieLoot = x => x.t === 'esc' ? `Escalation: ${miejsce(x.m)}` : x.t === 'skrz' ? 'Escalation, sprzedawca Requisition: dzisiejsza skrzynia prototypów' : `${{ twierdza: 'Twierdza', dzielnica: 'Dzielnica na mapie', dz: 'Strefa', misja: 'Misja' }[x.t]}: ${miejsce(x.m)}`;
+const REG = { 'Washington, D.C.': 'Waszyngton', 'New York': 'Nowy Jork' };
+/* większość miejsc ma w polskiej wersji nazwy angielskie; tu wyjątki, a z gwiazdką własne tłumaczenia */
+const MIEJ = { 'The Pentagon': 'Pentagon', 'Capitol Building': 'Kapitol', 'DARPA Research Labs': 'Laboratoria badawcze DARPA', 'DCD Headquarters': 'Siedziba Agencji Epidemiologicznej', 'Bank Headquarters': 'Siedziba Banku', 'Lincoln Memorial': 'Mauzoleum Lincolna', 'American History Museum': 'Narodowe Muzeum Historii Amerykańskiej', 'Federal Emergency Bunker': 'Bunkier', 'Camp White Oak': 'Obozowisko White Oak', 'White House': 'Biały Dom',
+  'Dark Zone East': 'Strefa Mroku Wschód', 'Dark Zone South': 'Strefa Mroku Południe', 'Dark Zone West': 'Strefa Mroku Zachód', 'Stranded Tanker': 'Unieruchomiony tankowiec*', 'H5 Refinery': 'Rafineria H5*', 'The Art Museum': 'Muzeum Sztuki*', 'CERA Clinic': 'Klinika CERA*', 'DUMBO Skate Park': 'Skatepark DUMBO*', 'Coney Island Ballpark': 'Stadion Coney Island*', 'Coney Island Amusement Park': 'Wesołe miasteczko Coney Island*', 'Washington National Airport': 'Lotnisko Washington National*' };
+const miejsce = m => MIEJ[m] ? `${MIEJ[m]} (${m})` : m, godzLootu = () => new Date(new Date().setUTCHours(8, 0, 0, 0)).toLocaleTimeString('pl-PL', { hour: 'numeric', minute: '2-digit' });
+const gdzieLoot = x => x.t === 'esc' ? `Eskalacja*: ${miejsce(x.m)}` : x.t === 'skrz' ? 'Eskalacja*, sprzedawca prototypów: dzisiejsza skrzynia' : `${{ twierdza: 'Twierdza', dzielnica: 'Dzielnica na mapie', dz: 'Strefa', misja: 'Misja' }[x.t]}: ${miejsce(x.m)}`;
 const zrodloL = () => { const u = ogl.loot && ogl.loot.zrodlo; return `<a href="${/^https:\/\/prototrack\.gg\//.test(u || '') ? esc(u) : 'https://prototrack.gg/target-loot/target-loot.php'}" target="_blank" rel="noopener">ProtoTrack.gg</a>`; };
 const czesci = l => l.map(i => RZECZ[i].typ ? SLOT[RZECZ[i].s].toLowerCase() : nazwa(i) + (/schemat/i.test(RZECZ[i].src) ? ' (najpierw zdobądź schemat)' : '')).join(', ');
 function lootKarta(zid) {
@@ -156,7 +162,7 @@ function lootLista(zid) {
   $('lto').innerHTML = L.esc || L.mapa ? `Zmiana codziennie o ${godzLootu()}. Pomarańczowe pasują do buildu ${esc(ZESTAWY[zid].n)}. Źródło: ${zrodloL()}.` : `Dzisiejsza lista jeszcze się nie pobrała. Od razu zobaczysz ją na ${zrodloL()}.`;
   const w = x => `<li${traf(x.l) ? ' class="pod"' : ''}><b>${esc(lootCo(x.l).pl)}</b><small>${esc(x.et || miejsce(x.m))}</small></li>`, ul = l => `<ul class="loot">${l.map(w).join('')}</ul>`;
   let h = '';
-  if (L.esc) h += `<h3>Escalation</h3>${ul(L.esc.misje)}` + (L.esc.skrzynie.length ? `<h3>Skrzynie prototypów u sprzedawcy Requisition</h3>${ul(L.esc.skrzynie.map(x => ({ ...x, et: /weapon/i.test(x.m) ? 'Skrzynia z bronią' : 'Skrzynia ze sprzętem' })))}` : '');
+  if (L.esc) h += `<h3>Eskalacja* (Escalation)</h3>${ul(L.esc.misje)}` + (L.esc.skrzynie.length ? `<h3>Skrzynie u sprzedawcy prototypów</h3>${ul(L.esc.skrzynie.map(x => ({ ...x, et: /weapon/i.test(x.m) ? 'Skrzynia z bronią' : 'Skrzynia ze sprzętem' })))}` : '');
   if (L.mapa) for (const r of new Set(L.mapa.lista.map(x => x.r))) { const l = L.mapa.lista.filter(x => x.r === r), n = l.filter(x => traf(x.l)).length; h += `<details><summary>${esc(REG[r] || r)}, miejsc: ${l.length}${n ? `, pod Twój build: ${n}` : ''}</summary>${ul([...l].sort((a, b) => traf(b.l) - traf(a.l)).map(x => ({ ...x, et: gdzieLoot(x) })))}</details>`; }
   $('ltl').innerHTML = h;
 }
@@ -222,7 +228,7 @@ function ucz(id, tekst, r) {
 }
 function zapamietaj(napis) {
   const el = $('ucz'), id = el.dataset.id, x = RZECZ[id], w = czysc(napis);
-  nauka = nauka.filter(n => n.w !== w); nauka.push(x.typ && el.dataset.slot ? { w, set: x.set } : { w, id }); zapNauka();
+  nauka = nauka.filter(n => n.w !== w); nauka.push({ w, o: napis, ...(x.typ && el.dataset.slot ? { set: x.set } : { id }) }); zapNauka(); zestaw();
   el.innerHTML = `<p style="margin-top:10px"><b>Zapamiętane.</b> Następnym razem rozpoznam: ${esc(napis)}</p>`;
 }
 const BLAD = '<div class="wait"><b>Nie udało się odczytać obrazu</b><p class="hint">Sprawdź internet i spróbuj jeszcze raz albo wybierz przedmiot z listy poniżej.</p></div>';
@@ -258,7 +264,7 @@ async function obrazZe() {
   if (PC && z !== 'aparat') return md.getUserMedia({ audio: false, video: { deviceId: { exact: z }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
   return md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } });
 }
-const mow = t => { if (!stan.glos || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pl-PL'; const g = speechSynthesis.getVoices().find(v => /^pl/i.test(v.lang)); if (g) u.voice = g; speechSynthesis.speak(u); };
+const mow = q => { const t = q.replace(/\*/g, ''); if (!stan.glos || !window.speechSynthesis) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pl-PL'; const g = speechSynthesis.getVoices().find(v => /^pl/i.test(v.lang)); if (g) u.voice = g; speechSynthesis.speak(u); };
 const malujGlos = () => { $('glos').setAttribute('aria-pressed', !!stan.glos); $('glos').textContent = stan.glos ? 'Głos włączony' : 'Głos wyłączony'; };
 function przybliz(s) { /* zoom aparatu, jeśli telefon go udostępnia */
   const t = s.getVideoTracks()[0], c = t.getCapabilities ? t.getCapabilities().zoom : null; if (PC || !c || !(c.max > c.min)) return;

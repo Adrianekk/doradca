@@ -2,13 +2,13 @@
   "sprawdzono": "2026-12-29",
   "sezon": "Spearfall (Y8S4)",
   "wydarzenia": [
-    { "od": "2026-11-26", "do": "2027-01-06", "nazwa": "Nagroda weterana", "daje": "Karabin The Quartermaster", "rada": "Odbierz ze skrzynki, wcześniej zrób miejsce w ekwipunku" },
-    { "od": "2026-12-17", "do": "2027-01-07", "nazwa": "Polar Light", "daje": "Szansa na Ravenous, Prima Donna, Vindicator, Steel & Sons", "rada": "Wydaj Polar Keys w Haven, niewydane przepadają" },
-    { "od": "2026-12-24", "do": "2027-01-07", "nazwa": "Holiday Projects", "daje": "5 projektów, każdy z bounty Curious Spark", "rada": "Rób po kolei, to pewny start Polar Light" },
-    { "od": "2026-12-29", "do": "2027-01-05", "nazwa": "Tech Overdrive", "daje": "+3 Skill Tier, +50% Skill Damage i Duration, +25% Skill Health i Haste", "rada": "Graj Refactorem w PvE. W Dark Zone i Conflict nie działa", "skill": 1 },
-    { "od": "2027-01-05", "do": "2027-01-12", "nazwa": "Prototype Surge", "daje": "2× Prototype Credits i Cores", "rada": "Najlepszy tydzień na Escalation" },
-    { "od": "2027-01-12", "do": "2027-01-19", "nazwa": "Expertise Surge", "daje": "2× materiały Expertise", "rada": "Podnoś Expertise sprzętu, którego używasz" },
-    { "od": "2027-01-19", "do": "2027-01-26", "nazwa": "Season Pass XP", "daje": "3× XP przepustki", "rada": "Dokończ ścieżkę sezonu" },
-    { "od": "2027-01-26", "do": "2027-02-02", "nazwa": "Vanguard Overdrive", "daje": "+50% przeładowanie i zmiana broni, +40% Hazard Protection, +15% Armor on Kill", "rada": "Dobry moment na trudne PvE bronią" }
+    {"od": "2026-11-26", "do": "2027-01-06", "nazwa": "Nagroda weterana", "daje": "Karabin The Quartermaster (Kwatermistrz*)", "rada": "Odbierz ze skrzynki, wcześniej zrób miejsce w ekwipunku"},
+    {"od": "2026-12-17", "do": "2027-01-07", "nazwa": "Polar Light", "daje": "Szansa na Żarłoczną (Ravenous), Primadonnę* (Prima Donna), Mściciela* (Vindicator) i Steel & Sons", "rada": "Wydaj polarne klucze* w Przystani, niewydane przepadają", "pl": "Zorza polarna*"},
+    {"od": "2026-12-24", "do": "2027-01-07", "nazwa": "Holiday Projects", "daje": "5 projektów, każdy z listem gończym* Ciekawska iskra* (Curious Spark)", "rada": "Rób po kolei, to pewny start Zorzy polarnej*", "pl": "Projekty świąteczne*"},
+    {"od": "2026-12-29", "do": "2027-01-05", "nazwa": "Tech Overdrive", "daje": "+3 do poziomu umiejętności, +50% obrażeń od umiejętności i czasu ich trwania, +25% zdrowia i przyspieszenia umiejętności", "rada": "Graj Refaktoryzacją* w PvE. W Strefie Mroku i Konflikcie nie działa", "skill": 1, "pl": "Podkręcona technika*"},
+    {"od": "2027-01-05", "do": "2027-01-12", "nazwa": "Prototype Surge", "daje": "2× kredyty i rdzenie prototypów", "rada": "Najlepszy tydzień na Eskalację*", "pl": "Fala prototypów*"},
+    {"od": "2027-01-12", "do": "2027-01-19", "nazwa": "Expertise Surge", "daje": "2× materiały do Fachowości", "rada": "Podnoś Fachowość sprzętu, którego używasz", "pl": "Fala fachowości*"},
+    {"od": "2027-01-19", "do": "2027-01-26", "nazwa": "Season Pass XP", "daje": "3× doświadczenia przepustki sezonowej", "rada": "Dokończ ścieżkę sezonu", "pl": "Doświadczenie przepustki*"},
+    {"od": "2027-01-26", "do": "2027-02-02", "nazwa": "Vanguard Overdrive", "daje": "+50% do przeładowania i zmiany broni, +40% ochrony przed zagrożeniami, +15% pancerza po zabójstwie", "rada": "Dobry moment na trudne PvE bronią", "pl": "Podkręcona Przednia Straż*"}
   ]
 }
