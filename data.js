@@ -21,11 +21,11 @@ const MARKI = [
 
 /* Oficjalne polskie nazwy z not Ubisoftu (pokazywane w aplikacji) */
 const PL = { striker: 'Wyposażenie bojowe Strzelca', negotiator: 'Dylemat negocjatora', future: 'Inicjatywa dla przyszłości', foundry: 'Stalowy Bastion', eclipse: 'Protokół: Zaćmienie',
-  hunter: 'Furia Łowcy', heart: 'Łamacz serc', syscorr: 'Uszkodzenie systemu', coyote: 'Maska Kojota', catharsis: 'Katharsis', memento: 'Pamiątka', picaro: 'Kabura Picaro',
+  tipping: 'Łuski na zakładkę', hunter: 'Furia Łowcy', heart: 'Łamacz serc', syscorr: 'Uszkodzenie systemu', coyote: 'Maska Kojota', catharsis: 'Katharsis', memento: 'Pamiątka', picaro: 'Kabura Picaro',
   capacitor: 'Kondensator', scorpio: 'Skorpion', bluescreen: 'Niebieski ekran' };
 /* Możliwe tłumaczenia, niepotwierdzone: służą tylko do rozpoznawania obrazu */
 const MOZE = { stelmo: ['swietego elma', 'silnik elma'], eagle: ['orlonosz', 'nosiciel orla'], liberty: ['wolnosc'], chatterbox: ['gadula'], foxs: ['modlitwa lisa', 'lisia modlitwa'], contractor: ['rekawice wykonawcy', 'rekawice kontrahenta'],
-  equalizer: ['wyrownywacz'], ironwill: ['zelazna wola'], force: ['mnoznik sily'], tipping: ['przewazenie szali', 'przechylanie szali'] };
+  equalizer: ['wyrownywacz'], ironwill: ['zelazna wola'], force: ['mnoznik sily'], tipping: ['kontrola przepustowosci'] }; /* talent setu, widoczny na każdej jego karcie */
 const CACHE = 'Exotic Cache u sprzedawcy Countdown (224 Requisition)';
 const CDT = s => 'Countdown, targeted loot: ' + s + '; też ' + CACHE;
 const NAMED = 'Countdown, The Summit lub punkty kontrolne; też Named Cache (112 Requisition)';
@@ -64,7 +64,7 @@ const BRON = [
   { id: 'famas', n: 'FAMAS', src: TL('karabiny szturmowe') },
   { id: 'gr9', n: 'GR9', src: TL('LMG') },
   { id: 'mk46', n: 'MK46', src: TL('LMG') },
-  { id: 'lmg', n: 'Inny LMG', og: 1, src: TL('LMG'), al: ['classic m60', 'm60 e4', 'm60 e6', 'm249', 'rpk 74', 'l86 a2', 'l86 lsw', 'negev', 'stoner lamg', 'infantry mg5', 'lekki karabin maszynowy', 'light machine gun'] },
+  { id: 'lmg', n: 'Inny LMG', og: 1, src: TL('LMG'), al: ['classic m60', 'm60 e4', 'm60 e6', 'm249', 'rpk 74', 'l86 a2', 'l86 lsw', 'negev', 'stoner lamg', 'infantry mg5', 'karabin maszynowy', 'light machine gun'] },
   { id: 'acs12', n: 'ACS-12', src: TL('strzelby'), al: ['acs 12'] },
   { id: 'rocknroll', n: "Rock n' Roll", src: NAMED, al: ['rock n roll'] },
   { id: 'm700', n: 'Model 700', src: TL('karabiny wyborowe') },

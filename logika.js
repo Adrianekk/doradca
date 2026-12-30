@@ -99,19 +99,22 @@ function uzycie(id) {
 }
 /* ---- atrybuty i rekalibracja ---- */
 const ATR = {
-  chc: ['Crit Chance', ['critical hit chance', 'crit chance', 'szansa na trafienie krytyczne']], chd: ['Crit Damage', ['critical hit damage', 'crit damage', 'obrazenia od trafienia krytycznego', 'obrazenia od trafien krytycznych', 'obrazenia krytyczne']],
-  hsd: ['Headshot Damage', ['headshot damage', 'obrazenia od strzalow w glowe', 'obrazenia od trafien w glowe', 'obrazenia od trafienia w glowe']], wh: ['Weapon Handling', ['weapon handling', 'panowanie nad bronia', 'panowania nad bronia']],
-  sd: ['Skill Damage', ['skill damage', 'obrazenia umiejetnosci', 'obrazenia od umiejetnosci']], sh: ['Skill Haste', ['skill haste', 'przyspieszenie umiejetnosci']], rs: ['Repair Skills', ['repair skills', 'naprawa umiejetnosci', 'umiejetnosci naprawcze', 'umiejetnosci naprawy']],
-  se: ['Status Effects', ['status effects', 'efekty statusu']], reg: ['Armor Regeneration', ['armor regeneration', 'armor regen', 'regeneracja pancerza']], exp: ['Explosive Resistance', ['explosive resistance', 'odpornosc na wybuchy']],
-  hz: ['Hazard Protection', ['hazard protection', 'ochrona przed zagrozeniami']], hp: ['Health', ['health', 'zdrowie']]
+  chc: ['szansę na trafienie krytyczne', ['critical hit chance', 'crit chance', 'szansa na trafienie krytyczne', 'szansa traf krytyczne', 'szansa trafienie krytyczne']], chd: ['obrażenia od trafienia krytycznego', ['critical hit damage', 'crit damage', 'obrazenia od trafienia krytycznego', 'obrazenia od trafien krytycznych', 'obrazenia krytyczne', 'obrazenia traf krytyczne', 'obrazenia trafienie krytyczne']],
+  hsd: ['obrażenia od trafienia w głowę', ['headshot damage', 'obrazenia od strzalow w glowe', 'obrazenia od trafien w glowe', 'obrazenia od trafienia w glowe', 'obrazenia traf w glowe', 'obrazenia glowa']], wh: ['panowanie nad bronią', ['weapon handling', 'panowanie nad bronia', 'panowanie bron']],
+  sd: ['obrażenia od umiejętności', ['skill damage', 'obrazenia umiejetnosci', 'obrazenia od umiejetnosci']], sh: ['przyspieszenie umiejętności', ['skill haste', 'przyspieszenie umiejetnosci']], rs: ['naprawę umiejętności', ['repair skills', 'naprawa umiejetnosci', 'umiejetnosci naprawcze', 'umiejetnosci naprawy']],
+  se: ['efekty statusu', ['status effects', 'efekty statusu']], reg: ['regenerację pancerza', ['armor regeneration', 'armor regen', 'regeneracja pancerza']], exp: ['odporność na wybuchy', ['explosive resistance', 'odpornosc na wybuchy']],
+  hz: ['ochronę przed zagrożeniami', ['hazard protection', 'ochrona przed zagrozeniami']], hp: ['zdrowie', ['health', 'zdrowie']]
 };
-const RDZEN = { r: ['czerwony (Weapon Damage)', ['weapon damage', 'obrazenia broni', 'obrazenia od broni']], y: ['żółty (Skill Tier)', ['skill tier', 'poziom umiejetnosci']], b: ['niebieski (Armor)', ['armor', 'pancerz']] };
+const RDZEN = { r: ['czerwony (obrażenia od broni)', ['weapon damage', 'obrazenia bron', 'obrazenia broni', 'obrazenia od broni']], y: ['żółty (poziom umiejętności)', ['skill tier', 'poziom umiejetnosci']], b: ['niebieski (pancerz)', ['armor', 'pancerz']] };
 /* Czego build chce na zwykłych atrybutach; brak wpisu = tylko rdzeń i talent */
 const CHCE = { healer: ['rs', 'sh'], foam: ['se', 'sh'], refactor: ['sd', 'sh'], 'hotshot-1': ['hsd', 'wh'], tank: null };
 const chce = z => z in CHCE ? CHCE[z] : ['chc', 'chd'];
 function atrybuty(surowy) {
-  const out = { rdzen: null, atr: [], pl: /obrazenia|szansa|umiejetnosci|pancerz|panowani/.test(czysc(surowy)), proto: /prototyp/.test(czysc(surowy)) };
-  for (const l of surowy.split('\n')) {
+  const out = { rdzen: null, atr: [], pl: /obrazenia|szansa|umiejetnosci|pancerz|panowani/.test(czysc(surowy)), proto: /prototyp|rozszerzeni|schemat/.test(czysc(surowy)) };
+  const wiersze = surowy.split('\n').map(x => x.trim()).filter(Boolean), sklej = []; /* długie nazwy łamią się na dwie linie */
+  wiersze.forEach((l, i) => { sklej.push(l); const n = wiersze[i + 1]; if (n && /\d/.test(l) && !/\d/.test(n) && czysc(n).length < 22) sklej.push(l + ' ' + n); });
+  for (const l of sklej) {
+    if (/\b(do|o|na) (obrazen|panowani|szans|pojemn|przyspiesz|regener)|\bobrazen\b/.test(czysc(l))) continue; /* opis talentu, nie atrybut */
     const t = czysc(l), txt = t.replace(/[0-9 ]+/g, ' ').trim(); if (txt.length < 5) continue;
     const zapas = /\d/.test(l) ? 12 : 3; /* linia atrybutu jest krótka; dłuższa to opis talentu */
     let naj = null;
@@ -135,15 +138,15 @@ function porada(id, zid, od) {
 }
 function porady(id, od) { return uzycie(id).filter(u => !u.zam).map(u => porada(id, u.zid, od)).filter(Boolean).sort((a, b) => a.zm.length - b.zm.length); }
 /* ---- ekran ekwipunku: kolorowe kropki pod przedmiotami (duża = rdzeń, małe = atrybuty i modyfikacja) ---- */
-function kropki({ data: a, width: W, height: H }) {
+function kropki({ data: a, width: W, height: H }, naj = .034) {
   const kl = new Uint8Array(W * H);
   for (let i = 0, p = 0; p < kl.length; i += 4, p++) {
     const r = a[i], g = a[i + 1], b = a[i + 2];
-    if (r > 135 && r - g > 65 && r - b > 28 && b > g - 22 && b > 45) kl[p] = 1;
-    else if (b > 135 && b - r > 62 && g - r > 22) kl[p] = 2;
-    else if (r > 150 && g > 110 && r - b > 80 && r - g < 85 && g - b > 50) kl[p] = 3;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn; if (mx < 95 || c < mx * .22) continue; /* odcień zamiast jasności: działa przy różnych telewizorach */
+    const h = mx === r ? ((g - b) / c * 60 + 360) % 360 : mx === g ? (b - r) / c * 60 + 120 : (r - g) / c * 60 + 240;
+    if ((h > 306 || h < 16) && c > mx * .36) kl[p] = 1; else if (h > 174 && h < 221 && mx > 115) kl[p] = 2; else if (h > 40 && h < 58 && c > mx * .5 && mx > 130) kl[p] = 3;
   }
-  const byl = new Uint8Array(W * H), stos = [], pl = [], min = W * .0065, max = W * .034;
+  const byl = new Uint8Array(W * H), stos = [], pl = [], min = W * .0065, max = W * naj;
   for (let s = 0; s < kl.length; s++) {
     if (!kl[s] || byl[s]) continue;
     const k = kl[s]; let x0 = W, x1 = 0, y0 = H, y1 = 0, n = 0; byl[s] = 1; stos.push(s);
@@ -173,7 +176,7 @@ function ekwipunek(img) {
   for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] > prz) { prz = xs[i] - xs[i - 1]; ciec = (xs[i] + xs[i - 1]) / 2; }
   if (prz < D * 7 || prz > D * 26) return null;
   const kol = [g.filter(p => p.x < ciec), g.filter(p => p.x > ciec)], X = kol.map(k => med(k.map(p => p.x)));
-  const rdz = [...g]; for (const p of pl) if (!rdz.includes(p) && p.d > D * .75 && p.d < D * 1.3 && X.some(x => Math.abs(p.x - x) < D * .8)) rdz.push(p);
+  const rdz = g.filter(p => X.some(x => Math.abs(p.x - x) < D * .8)); for (const p of pl) if (!rdz.includes(p) && p.d > D * .75 && p.d < D * 1.3 && X.some(x => Math.abs(p.x - x) < D * .8)) rdz.push(p);
   const rzedy = []; for (const p of [...rdz].sort((a, b) => a.y - b.y)) { const r = rzedy[rzedy.length - 1]; if (r && p.y - r.y < D * 2) r.l.push(p); else rzedy.push({ y: p.y, l: [p] }); }
   if (rzedy.length !== 3) return null;
   const h1 = rzedy[1].y - rzedy[0].y, h2 = rzedy[2].y - rzedy[1].y; if (h1 / h2 > 1.5 || h2 / h1 > 1.5) return null;
@@ -182,9 +185,26 @@ function ekwipunek(img) {
   rzedy.forEach((r, j) => r.l.forEach(p => {
     const s = ['mb', 'cg', 'hk'][j][p.x < ciec ? 0 : 1], zn = rz.find(q => q[0] === p); let kr = zn ? zn.slice(1).map(q => q.k) : [];
     if (!zn) for (const o of [1.3, 2.5, 3.6]) { const b = barwa(p.x + o * D, p.y); if (!b) break; kr.push(b); }
-    const mod = 'mcb'.includes(s) && kr.length > 1 ? kr.pop() : null; out[s] = { rdzen: p.k, atr: kr, mod };
+    const mod = 'mcb'.includes(s) && kr.length > 1 ? kr.pop() : null; if (kr.length) out[s] = { rdzen: p.k, atr: kr, mod };
   }));
   return Object.keys(out).length >= 4 ? out : null;
+}
+/* Karta przedmiotu (R2): w nagłówku duża kropka rdzenia, a daleko po prawej w tym samym wierszu kropki atrybutów i modyfikacji.
+   Liczba kropek musi pasować do części, a rdzeń do odczytanego tekstu; inaczej nie zgadujemy. */
+function naglowek(img, id, rdzen) {
+  const r = RZECZ[id]; if (!r || r.x || r.s === 'w') return null; /* bez tekstu rdzenia: tylko czerwony lub niebieski, a wynik musi potwierdzić więcej klatek */
+  const ile = (r.typ === 'set' ? 1 : 2) + ('mcb'.includes(r.s) ? 1 : 0), { pl } = kropki(img, .09); let naj = null;
+  for (const p of pl) {
+    if (rdzen ? p.k !== rdzen : p.k === 'y') continue;
+    const obok = pl.filter(q => q !== p && Math.abs(q.y - p.y) < p.d * 1.5 && q.x - p.x > p.d * 8.5 && q.x - p.x < p.d * 23 && q.d > p.d * .5 && q.d < p.d * 1.1).sort((a, b) => a.x - b.x);
+    for (let i = 0; i + ile <= obok.length; i++) {
+      const l = obok.slice(i, i + ile), odst = (a, b) => b.x - a.x < p.d * 1.7 && b.x - a.x > p.d * .5;
+      if (!l.every((q, j) => !j || odst(l[j - 1], q)) || (obok[i + ile] && odst(l[ile - 1], obok[i + ile])) || (i && odst(obok[i - 1], l[0]))) continue;
+      const w = (l[0].x - p.x) / p.d; /* prawdziwy rdzeń leży bliżej atrybutów niż odznaka na ikonie */ if (!naj || w < naj.w) naj = { w, k: p.k, kr: l.map(q => q.k) };
+    }
+  }
+  if (!naj) return null; const kr = [...naj.kr], mod = 'mcb'.includes(r.s) ? kr.pop() : null;
+  return { rdzen: naj.k, atr: kr, mod };
 }
 const BARWA = { r: ['czerwony', 'czerwoną'], b: ['niebieski', 'niebieską'], y: ['żółty', 'żółtą'] };
 const barwaAtr = a => ['chc', 'chd', 'hsd', 'wh'].includes(a) ? 'r' : ['sd', 'sh', 'rs', 'se'].includes(a) ? 'y' : 'b';
@@ -211,11 +231,61 @@ function plan(zid, zal, mam, kol = {}) {
     const jest = n && n.id && c && c.i === n.id;
     if (n && c && !jest) e.kroki.push({ t: 'zaloz', i: c.i });
     if (n && (!c || c.st === 'alt')) e.kroki.push({ t: 'zdobadz', i: ideal });
-    const p = jest ? porada(n.id, zid, n) : null;
+    const kn = n && !n.atr.length && n.kolory, p = jest && !kn ? porada(n.id, zid, n) : null;
     if (p) { p.zm.forEach(x => e.kroki.push({ t: 'zmien', x, proto: n.proto })); if (p.uw) e.kroki.push({ t: 'sprawdz', x: p.uw }); }
     if (!p && kol[s] && (!n || jest) && !(n && RZECZ[n.id].x)) kolory(zid, s, kol[s]).forEach(x => e.kroki.push({ t: 'zmien', x, kolor: 1 }));
+    if (jest && kn && !RZECZ[n.id].x) kolory(zid, s, kn).forEach(x => e.kroki.push({ t: 'zmien', x, proto: n.proto }));
+    if (jest && RZECZ[n.id].typ && !n.atr.length && !kn && !e.kroki.length && !kol[s]) e.kroki.push({ t: 'sprawdz', x: 'nie odczytałem atrybutów. Na karcie przewiń prawy panel do góry i zeskanuj jeszcze raz' });
     e.kol = kol[s]; out.push(e);
   }
   return { z, set: d.set, lista: out, ile: out.reduce((a, e) => a + e.kroki.filter(k => k.t !== 'sprawdz').length, 0) };
 }
-if (typeof module !== 'undefined') module.exports = { dobierz, nastepny, ranking, kalendarz, rozpoznaj, uzycie, czysc };
+/* Krótka rada do trybu na żywo: co zrobić z tą rzeczą pod wybrany build */
+function rada(id, zid, od) {
+  const r = RZECZ[id], u = uzycie(id), tu = u.find(x => x.zid === zid), inne = u.filter(x => !x.zam && x.zid !== zid).map(x => x.z.n), bn = ZESTAWY[zid].n;
+  if (tu && !tu.zam) {
+    const p = od.atr.length || !od.kolory ? porada(id, zid, od) : null, zm = r.x || r.s === 'w' ? [] : p ? p.zm : od.kolory ? kolory(zid, r.s, od.kolory) : [];
+    const wiem = r.x || r.s === 'w' || od.atr.length || od.kolory;
+    if (zm.length > 1 && !od.proto) return { k: 'moze', t: 'Szukaj lepszej', o: `Do buildu ${bn} trzeba by zmienić: ${zm.join('; ')}. Zwykły przedmiot ma tylko jedną rekalibrację.`, m: 'Szukaj lepszej sztuki.' };
+    if (zm.length) return { k: 'moze', t: 'Zostaw i popraw', o: `Zmień ${zm.join('; ')}. ${od.proto ? 'R2 → Przypisz schemat.' : 'Punkt majsterkowicza, a w prototypie R2 → Przypisz schemat.'}`, m: `Zostaw. Zmień ${zm.join(', oraz ')}.`.replace(/ \([^)]*\)/g, '') };
+    return { k: 'tak', t: 'Zostaw', o: `Pasuje do buildu ${bn}.${wiem ? '' : ' Atrybutów jeszcze nie widzę, pokaż nagłówek karty z kropkami.'}${p && p.uw ? ' ' + p.uw[0].toUpperCase() + p.uw.slice(1) + '.' : ''}`, m: 'Zostaw, pasuje do buildu.' };
+  }
+  if (r.x) return { k: 'tak', t: 'Zostaw', o: `Egzotyk. ${inne.length ? 'Pasuje do: ' + inne.slice(0, 3).join(', ') + '.' : 'Nie rozkładaj.'}`, m: 'Egzotyk, zostaw.' };
+  if (tu) return { k: 'moze', t: 'Zamiennik', o: `Do buildu ${bn} tylko na przeczekanie.${inne.length ? ' Lepiej pasuje do: ' + inne.slice(0, 2).join(', ') + '.' : ''}`, m: 'Zamiennik. Używaj, dopóki nie masz lepszej części.' };
+  if (inne.length) return { k: 'moze', t: 'Do innego buildu', o: `Pasuje do: ${inne.slice(0, 3).join(', ')}.`, m: `Nie do tego buildu. Pasuje do: ${inne[0]}.` };
+  return { k: 'nie', t: 'Raczej na części', o: 'Żaden build w aplikacji tego nie używa. Zostaw tylko, gdy ma prawie maksymalne atrybuty.', m: 'Raczej na części.' };
+}
+/* ---- Loot na dziś ---- */
+/* Doba lootu zaczyna się o 8:00 UTC */
+const dobaLootu = d => new Date(d.getTime() - 8 * 36e5).toISOString().slice(0, 10);
+const LSLOT = { m: ['mask'], c: ['chest', 'chest piece', 'body armor', 'vest'], b: ['backpack'], g: ['glove'], h: ['holster'], k: ['kneepad'] };
+const LSPL = { m: 'Maski', c: 'Kamizelki', b: 'Plecaki', g: 'Rękawice', h: 'Kabury', k: 'Nakolanniki' };
+const LBRON = [['ar', /^(assault rifles?|ars?)$/, 'Karabiny szturmowe', /karabiny szturmowe/], ['mmr', /^(marksman rifles?|mmrs?)$/, 'Karabiny wyborowe', /karabiny wyborowe/], ['rifle', /^rifles?$/, 'Karabiny', /karabiny(?! szturmowe| wyborowe)/], ['smg', /^(sub ?machine guns?|smgs?)$/, 'Pistolety maszynowe', /smg/i], ['lmg', /^(light machine guns?|lmgs?)$/, 'LMG', /lmg/i], ['shotgun', /^shotguns?$/, 'Strzelby', /strzelby/], ['pistol', /^pistols?$/, 'Pistolety', /pistolety/]];
+function lootCo(nazwa) {
+  const c = czysc(nazwa), poc = (a, b) => a === b || a.startsWith(b + ' ') || b.startsWith(a + ' ');
+  for (const [lista, typ] of [[SETY, 'set'], [MARKI, 'marka']]) { const x = lista.find(([, n]) => poc(c, czysc(n))); if (x) return { typ, id: x[0], pl: PL[x[0]] || x[1] }; }
+  for (const s in LSLOT) if (LSLOT[s].some(w => c === w || c === w + 's')) return { typ: 'slot', id: s, pl: LSPL[s] };
+  const b = LBRON.find(([, r]) => r.test(c)); if (b) return { typ: 'bron', id: b[0], pl: b[2] };
+  if (/^gear mods?$/.test(c)) return { typ: 'mod', id: 'gear', pl: 'Modyfikacje sprzętu' };
+  if (/^skill mods?$/.test(c)) return { typ: 'mod', id: 'skill', pl: 'Modyfikacje umiejętności' };
+  return { typ: 'inne', id: c, pl: nazwa };
+}
+const zLootu = (i, co) => { const r = RZECZ[i], src = r.src || ''; if (/Tylko ze schematu/.test(src)) return false;
+  return co.typ === 'set' || co.typ === 'marka' ? r.set === co.id : co.typ === 'slot' ? r.s === co.id && new RegExp('targeted loot na ' + LSPL[co.id], 'i').test(src) : co.typ === 'bron' ? r.s === 'w' && /targeted loot/i.test(src) && LBRON.find(b => b[0] === co.id)[3].test(src) : false; };
+/* Co z dzisiejszej listy przyda się do buildu: najpierw braki, potem lepsze sztuki tego, co już jest */
+function lootDnia(loot, zid, mam, teraz) {
+  const dzis = dobaLootu(teraz), l = loot || {}, esc = l.esc && l.esc.data === dzis ? l.esc : null, mapa = l.mapa && l.mapa.data === dzis ? l.mapa : null;
+  const z = ZESTAWY[zid], d = dobierz(zid, mam), grupy = {};
+  const dodaj = (nazwa, gdzie) => { const co = lootCo(nazwa), k = co.typ + co.id; if (!grupy[k]) {
+    const brak = [], jest = [];
+    for (const [s] of SLOTS) for (const i of new Set([...z.s[s], ...(z.set ? [z.set + '-' + s] : [])])) if (RZECZ[i] && zLootu(i, co)) { const o = d.sloty[s], cel = z.s[s].includes(i); if (o && o.i === i) { if (!RZECZ[i].x) jest.push(i); } else if (cel && !mam.has(i) && !(o && o.st === 'own')) brak.push(i); }
+    for (const w of ['w1', 'w2']) for (const i of z[w] || []) if (zLootu(i, co)) { if (d[w] === i) { if (!RZECZ[i].x) jest.push(i); } else if (!d[w] && !mam.has(i)) brak.push(i); }
+    grupy[k] = { co, brak: [...new Set(brak)], jest: [...new Set(jest)], gdzie: [] };
+  } grupy[k].gdzie.push(gdzie); };
+  if (esc) { esc.misje.forEach(x => dodaj(x.l, { t: 'esc', m: x.m })); (esc.skrzynie || []).forEach(x => dodaj(x.l, { t: 'skrz', m: x.m })); }
+  if (mapa) mapa.lista.forEach(x => dodaj(x.l, x));
+  const g = Object.values(grupy).filter(x => x.brak.length || x.jest.length).sort((a, b) => (b.brak.length > 0) - (a.brak.length > 0) || (b.co.id === z.set) - (a.co.id === z.set) || b.brak.length - a.brak.length || b.jest.length - a.jest.length);
+  return { dzis, esc, mapa, pod: g, klucze: new Set(g.map(x => x.co.typ + x.co.id)) };
+}
+
+if (typeof module !== 'undefined') module.exports = { lootCo, lootDnia, dobaLootu, dobierz, nastepny, ranking, kalendarz, rozpoznaj, uzycie, czysc };

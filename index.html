@@ -128,6 +128,7 @@ header h1{font-size:24px}
   <div class="ev" id="ev" hidden></div>
   <div class="w">
     <div class="t" id="zm" hidden><h2 id="zmh">Co zmienić</h2><p class="hint" id="zmo"></p><label for="por" class="hint" style="display:block;margin-top:10px">Porównaj z buildem</label><select id="por"></select><ol class="rows" id="zml"></ol><div class="tools"><button type="button" class="tg" data-tab="zdjecie">Skanuj ponownie</button><button type="button" class="tg" id="zapomnij">Wyczyść skan</button></div></div>
+    <div class="t" id="dz" hidden><h2>Dziś zbieraj</h2><p class="hint" id="dzo"></p><ul class="loot" id="dzl"></ul><div class="tools"><button type="button" class="tg" id="dzw">Cały dzisiejszy loot</button></div></div>
     <div class="t"><h2>Jak ustawić</h2><dl class="facts" id="facts"></dl></div>
     <div class="t"><h2>Co założyć</h2><p class="hint" id="note"></p><ul class="rows" id="slots"></ul></div>
     <div class="t"><h2 id="alth">Inne zestawy</h2><div class="alts" id="alts"></div></div>
@@ -167,10 +168,15 @@ header h1{font-size:24px}
 .cal b{font-weight:600;font-size:18px;line-height:1.25;display:block}
 .cal .now{background:var(--field);color:var(--onfield)}.cal .now small{color:inherit}
 a{color:inherit;text-underline-offset:3px}
+.loot{list-style:none;margin:12px 0 0;padding:0;background:var(--panel);border-radius:10px;overflow:hidden}.loot li{padding:12px 14px;border-top:1px solid var(--line)}.loot li:first-child{border-top:0}
+.loot b{font-weight:600;font-size:18px;line-height:1.25;display:block}.loot small{display:block;color:var(--soft);font-size:15px;line-height:1.4}.loot .pod{background:var(--field);color:var(--onfield)}.loot .pod small{color:inherit}
+#ltl h3{font-size:19px;margin:18px 0 0}#ltl details{margin-top:12px}#ltl summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:17px;cursor:pointer}#ltl summary::before{content:'+';width:24px;font-size:22px}#ltl details[open] summary::before{content:'–'}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 </style>
 <section id="v-wydarzenia" hidden><div class="w">
   <div class="t"><h2 id="sez">Wydarzenia</h2><p class="hint" id="kiedy"></p><div class="tools"><button type="button" class="tg" id="odsw">Odśwież</button></div><ul class="cal" id="cal"></ul></div>
+  <div class="t" id="lt"><h2>Loot na dziś</h2><p class="hint" id="lto"></p><div id="ltl"></div></div>
+  <div class="t"><h2>Sprzedawcy</h2><p class="hint">Nowa oferta wchodzi we wtorki rano. Pełna lista z atrybutami i cenami jest na <a href="https://shd.gg/d2/vendors" target="_blank" rel="noopener">shd.gg</a>.</p></div>
   <div class="t"><h2>Ogłoszenia gry</h2><p class="hint" id="ogh"></p><ul class="cal" id="ogl"></ul></div>
 </div></section>
 
@@ -187,6 +193,9 @@ a{color:inherit;text-underline-offset:3px}
 .ramka i{position:absolute;inset:6%;border:3px solid var(--field);border-radius:10px;pointer-events:none}
 .ramka i::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--field);animation:skan 2.4s ease-in-out infinite alternate}
 @keyframes skan{from{top:0}to{top:calc(100% - 3px)}}
+.ramka.szer{aspect-ratio:16/9;max-height:none}.zyw .ramka{max-height:34vh}#v-zdjecie.zyw .t{display:none}
+#rada .v{margin-top:10px;border-radius:12px;padding:16px;color:#fff;background:#17140f}#rada .v.tak{background:#1c55b5}#rada .v.moze{background:#f2c21a;color:#17140f}#rada .v.nie{background:#a81824}
+#rada h3{font-size:clamp(36px,11vw,52px);margin:2px 0 6px}#rada p{font-size:18px;line-height:1.4}
 #kst{margin-top:10px;font-weight:600;min-height:3em}
 #res{margin-top:16px}
 .ver{border-radius:12px;overflow:hidden;background:var(--panel)}
@@ -202,11 +211,17 @@ select{height:48px;width:100%;border:2px solid var(--ink);border-radius:10px;bac
   <div class="t"><h2>Skaner</h2><p class="hint" id="shint">W ekwipunku najedź na część i wciśnij R2 (Szczegóły przedmiotu). Nakieruj telefon na kartę, a po sygnale przejdź do następnej. Obraz zostaje w telefonie.</p></div>
   <div id="shotbox">
     <button type="button" class="shot" id="skan"><svg aria-hidden="true"><use href="#i-cam"/></svg><b>Skanuj mój zestaw</b><span>To, co masz na sobie. Potem powiem, co zmienić</span></button>
+    <div id="zrbox" hidden><label for="zrodlo" class="hint" style="display:block;margin-top:12px">Skąd obraz</label><select id="zrodlo"></select></div>
+    <div id="bubox"><label for="por2" class="hint" style="display:block;margin-top:14px">Rady pod build</label><select id="por2"></select></div>
+    <button type="button" class="big" id="zywo" style="margin-top:10px">Podpowiadaj na żywo</button>
+    <p class="hint" style="margin-top:8px">Postaw telefon przed telewizorem. Przeglądasz przedmioty w grze, a ja od razu mówię, co z każdym zrobić.</p>
     <div class="tools" id="tryby"><button type="button" class="tg" id="skanall">Skanuj cały ekwipunek</button><button type="button" class="tg" id="skan1">Oceń jeden przedmiot</button></div>
     <div id="kam" hidden><div class="ramka"><video id="wideo" playsinline muted autoplay></video><i></i></div>
+      <div id="zoombox" hidden><label for="zoom" class="hint">Przybliżenie</label><input type="range" id="zoom" style="width:100%;height:44px;accent-color:var(--ink)"></div>
       <p id="kst" role="status"></p>
+      <div id="rada" aria-live="polite" hidden></div>
       <div class="post" id="post" hidden></div>
-      <div class="tools"><button type="button" class="tg" id="gotowe" hidden>Gotowe, pokaż zmiany</button><button type="button" class="tg" id="teraz">Zrób zdjęcie teraz</button><button type="button" class="tg" id="stop">Zamknij aparat</button></div></div>
+      <div class="tools"><button type="button" class="tg" id="gotowe" hidden>Gotowe, pokaż zmiany</button><button type="button" class="tg" id="teraz">Zrób zdjęcie teraz</button><button type="button" class="tg" id="glos" aria-pressed="false">Głos</button><button type="button" class="tg" id="stop">Zakończ</button></div></div>
     <input id="file" type="file" accept="image/*" multiple><label class="tg plik" for="file">Wybierz zdjęcia lub zrzuty</label>
     <p class="hint" style="margin-top:10px">Możesz wybrać kilka naraz: karty przedmiotów albo ekran ekwipunku. Z ekranu ekwipunku odczytam kolory rdzeni i atrybutów.</p>
   </div>
