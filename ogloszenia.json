@@ -1,5 +1,5 @@
 {
- "pobrano": "2026-12-30T23:24:22.765Z",
+ "pobrano": "2026-12-31T17:22:44.675Z",
  "wpisy": [
   {
    "tytul": "the division 2 spearfall",
@@ -89,27 +89,27 @@
  "loot": {
   "zrodlo": "https://prototrack.gg/target-loot/target-loot.php?view=global",
   "esc": {
-   "data": "2026-12-30",
+   "data": "2026-12-31",
    "misje": [
     {
      "m": "The Pentagon",
-     "l": "Douglas & Harding"
+     "l": "Gila Guard"
     },
     {
      "m": "DARPA Research Labs",
-     "l": "Royal Works"
+     "l": "Electrique"
     },
     {
      "m": "District Union Arena",
-     "l": "Hotshot"
+     "l": "China Light Industries"
     },
     {
      "m": "Roosevelt Island",
-     "l": "Brazos de Arcabuz"
+     "l": "Marksman Rifle"
     },
     {
      "m": "Space Administration HQ",
-     "l": "Palisade Steelworks"
+     "l": "Walker, Harris & Co"
     }
    ],
    "skrzynie": [
@@ -124,409 +124,409 @@
    ]
   },
   "mapa": {
-   "data": "2026-12-30",
+   "data": "2026-12-31",
    "lista": [
     {
      "r": "Washington, D.C.",
      "t": "twierdza",
      "m": "Capitol Building",
-     "l": "Rigger"
+     "l": "Tip of the Spear"
     },
     {
      "r": "Washington, D.C.",
      "t": "twierdza",
      "m": "District Union Arena",
-     "l": "Hotshot"
+     "l": "China Light Industries Corporation"
     },
     {
      "r": "Washington, D.C.",
      "t": "twierdza",
      "m": "Manning National Zoo",
-     "l": "Measured Assembly"
+     "l": "Habsburg Guard"
     },
     {
      "r": "Washington, D.C.",
      "t": "twierdza",
      "m": "Roosevelt Island",
-     "l": "Brazos de Arcabuz"
+     "l": "Marksman Rifles"
     },
     {
      "r": "Washington, D.C.",
      "t": "twierdza",
      "m": "Tidal Basin",
-     "l": "Legatus S.p.A."
+     "l": "Douglas & Harding"
     },
     {
      "r": "Washington, D.C.",
      "t": "dzielnica",
      "m": "Constitution Hall",
-     "l": "Shotguns"
+     "l": "Rigger"
     },
     {
      "r": "Washington, D.C.",
      "t": "dzielnica",
      "m": "Downtown East",
-     "l": "Hana-U Corporation"
+     "l": "Breaking Point"
     },
     {
      "r": "Washington, D.C.",
      "t": "dzielnica",
      "m": "Downtown West",
-     "l": "Submachine Guns"
+     "l": "Badger Tuff"
     },
     {
      "r": "Washington, D.C.",
      "t": "dzielnica",
      "m": "East Mall",
-     "l": "Lengmo"
+     "l": "Shiny Monkey Gear"
     },
     {
      "r": "Washington, D.C.",
      "t": "dzielnica",
      "m": "Federal Triangle",
-     "l": "Concentrated Company"
+     "l": "Rifles"
     },
     {
      "r": "Washington, D.C.",
      "t": "dzielnica",
      "m": "Foggy Bottom",
-     "l": "Holsters"
+     "l": "Belstone Armory"
     },
     {
      "r": "Washington, D.C.",
      "t": "dzielnica",
      "m": "Judiciary Square",
-     "l": "Golan Gear Ltd."
+     "l": "Zwiadowka Sp. z o.o."
     },
     {
      "r": "Washington, D.C.",
      "t": "dzielnica",
      "m": "Southwest",
-     "l": "Umbra Initiative"
+     "l": "Holsters"
     },
     {
      "r": "Washington, D.C.",
      "t": "dzielnica",
      "m": "West End",
-     "l": "Urban Lookout"
+     "l": "Skill Mods"
     },
     {
      "r": "Washington, D.C.",
      "t": "dzielnica",
      "m": "West Potomac Park",
-     "l": "Overlord Armaments"
+     "l": "Light Machine Guns"
     },
     {
      "r": "Washington, D.C.",
      "t": "dzielnica",
      "m": "White House",
-     "l": "Grupo Sombra S.A."
+     "l": "Hotshot"
     },
     {
      "r": "Washington, D.C.",
      "t": "misja",
      "m": "Air & Space Museum",
-     "l": "Pistols"
+     "l": "Uzina Getica"
     },
     {
      "r": "Washington, D.C.",
      "t": "misja",
      "m": "American History Museum",
-     "l": "Sokolov Concern"
+     "l": "Wyvern Wear"
     },
     {
      "r": "Washington, D.C.",
      "t": "misja",
      "m": "Bank Headquarters",
-     "l": "Rifles"
+     "l": "Aces & Eights"
     },
     {
      "r": "Washington, D.C.",
      "t": "misja",
      "m": "Camp White Oak",
-     "l": "Česká Výroba s.r.o."
+     "l": "Backpacks"
     },
     {
      "r": "Washington, D.C.",
      "t": "misja",
      "m": "Coney Island Amusement Park",
-     "l": "Gloves"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "Coney Island Ballpark",
-     "l": "Chest Pieces"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "DARPA Research Labs",
-     "l": "Royal Works"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "DCD Headquarters",
-     "l": "Tip of the Spear"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "Federal Emergency Bunker",
-     "l": "Providence Defense"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "Grand Washington Hotel",
-     "l": "Imminence Armaments"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "Jefferson Plaza",
-     "l": "Future Initiative"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "Jefferson Trade Center",
-     "l": "Gila Guard"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "Lincoln Memorial",
-     "l": "Core Strength"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "Potomac Event Center",
-     "l": "Submachine Guns"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "Space Administration HQ",
-     "l": "Palisade Steelworks"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "Tens Nightclub: Zodiac",
-     "l": "Striker’s Battlegear"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "The Pentagon",
-     "l": "Douglas & Harding"
-    },
-    {
-     "r": "Washington, D.C.",
-     "t": "misja",
-     "m": "The Pentagon: The Director",
      "l": "Ortiz: Reficere"
     },
     {
      "r": "Washington, D.C.",
      "t": "misja",
-     "m": "United Ironworks: General Anderson",
+     "m": "Coney Island Ballpark",
+     "l": "Future Initiative"
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
+     "m": "DARPA Research Labs",
+     "l": "Electrique"
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
+     "m": "DCD Headquarters",
+     "l": "Providence Defense"
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
+     "m": "Federal Emergency Bunker",
+     "l": "Legatus S.p.A."
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
+     "m": "Grand Washington Hotel",
+     "l": "Heartbreaker"
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
+     "m": "Jefferson Plaza",
+     "l": "Submachine Guns"
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
+     "m": "Jefferson Trade Center",
+     "l": "Hana-U Corporation"
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
+     "m": "Lincoln Memorial",
+     "l": "Shotguns"
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
+     "m": "Potomac Event Center",
+     "l": "Gear Mods"
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
+     "m": "Space Administration HQ",
      "l": "Walker, Harris & Co."
     },
     {
      "r": "Washington, D.C.",
      "t": "misja",
+     "m": "Tens Nightclub: Zodiac",
+     "l": "Pistols"
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
+     "m": "The Pentagon",
+     "l": "Gila Guard"
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
+     "m": "The Pentagon: The Director",
+     "l": "Striker’s Battlegear"
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
+     "m": "United Ironworks: General Anderson",
+     "l": "Golan Gear Ltd."
+    },
+    {
+     "r": "Washington, D.C.",
+     "t": "misja",
      "m": "ViewPoint Museum",
-     "l": "Richter & Kaiser GmbH"
+     "l": "Česká Výroba s.r.o."
     },
     {
      "r": "Washington, D.C.",
      "t": "misja",
      "m": "Washington National Airport: Bobby Guzmán",
-     "l": "Negotiator’s Dilemma"
+     "l": "Fenris Group AB"
     },
     {
      "r": "Washington, D.C.",
      "t": "dz",
      "m": "Dark Zone East",
-     "l": "Refactor"
+     "l": "Masks"
     },
     {
      "r": "Washington, D.C.",
      "t": "dz",
      "m": "Dark Zone South",
-     "l": "Foundry Bulwark"
+     "l": "Petrov Defense Group"
     },
     {
      "r": "Washington, D.C.",
      "t": "dz",
      "m": "Dark Zone West",
-     "l": "Empress International"
+     "l": "Alps Summit Armament"
     },
     {
      "r": "New York",
      "t": "misja",
      "m": "Liberty Island",
-     "l": "Ongoing Directive"
+     "l": "5.11 Tactical"
     },
     {
      "r": "New York",
      "t": "misja",
      "m": "Pathway Park",
-     "l": "Heartbreaker"
+     "l": "Kneepads"
     },
     {
      "r": "New York",
      "t": "misja",
      "m": "Stranded Tanker",
-     "l": "Field General"
+     "l": "True Patriot"
     },
     {
      "r": "New York",
      "t": "misja",
      "m": "The Tombs",
-     "l": "Habsburg Guard"
+     "l": "Foundry Bulwark"
     },
     {
      "r": "New York",
      "t": "misja",
      "m": "Wall Street",
-     "l": "Fenris Group AB"
+     "l": "Ongoing Directive"
     },
     {
      "r": "New York",
      "t": "dzielnica",
      "m": "Battery Park",
-     "l": "Ortiz: Exuro"
+     "l": "Royal Works"
     },
     {
      "r": "New York",
      "t": "dzielnica",
      "m": "Civic Center",
-     "l": "Wyvern Wear"
+     "l": "Field General"
     },
     {
      "r": "New York",
      "t": "dzielnica",
      "m": "Financial District",
-     "l": "Aegis"
+     "l": "Edelweiss GpZ"
     },
     {
      "r": "New York",
      "t": "dzielnica",
      "m": "Two Bridges",
-     "l": "Breaking Point"
+     "l": "Assault Rifles"
     },
     {
      "r": "Brooklyn",
      "t": "misja",
      "m": "Army Terminal",
-     "l": "Badger Tuff"
+     "l": "Core Strength"
     },
     {
      "r": "Brooklyn",
      "t": "misja",
      "m": "H5 Refinery",
-     "l": "Marksman Rifles"
+     "l": "Murakami Industries"
     },
     {
      "r": "Brooklyn",
      "t": "misja",
      "m": "The Art Museum",
-     "l": "Hunter’s Fury"
+     "l": "Imminence Armaments"
     },
     {
      "r": "Brooklyn",
      "t": "misja",
      "m": "Bridge Park Pier",
-     "l": "Unit Alloys"
+     "l": "Chest Pieces"
     },
     {
      "r": "Brooklyn",
      "t": "misja",
      "m": "CERA Clinic",
-     "l": "Backpacks"
+     "l": "Negotiator’s Dilemma"
     },
     {
      "r": "Brooklyn",
      "t": "misja",
      "m": "Clark Street",
-     "l": "Zwiadowka Sp. z o.o."
+     "l": "Measured Assembly"
     },
     {
      "r": "Brooklyn",
      "t": "misja",
      "m": "DUMBO Skate Park",
-     "l": "Aces & Eights"
+     "l": "Ortiz: Exuro"
     },
     {
      "r": "Brooklyn",
      "t": "dzielnica",
      "m": "Brooklyn Heights",
-     "l": "Ember Engine"
+     "l": "Hard Wired"
     },
     {
      "r": "Brooklyn",
      "t": "dzielnica",
      "m": "DUMBO",
-     "l": "Tipping Scales"
+     "l": "Hunter’s Fury"
     },
     {
      "r": "Central Park",
      "t": "misja",
      "m": "Central Park",
-     "l": "Petrov Defense Group"
+     "l": "Umbra Initiative"
     },
     {
      "r": "Central Park",
      "t": "misja",
      "m": "Lincoln Center",
-     "l": "Virtuoso"
+     "l": "Empress International"
     },
     {
      "r": "Central Park",
      "t": "misja",
      "m": "Natural History Museum of New York",
-     "l": "Skill Mods"
+     "l": "Gloves"
     },
     {
      "r": "Central Park",
      "t": "misja",
      "m": "One Columbus Circle",
-     "l": "Airaldi Holdings"
+     "l": "Petrov Defense Group"
     },
     {
      "r": "Central Park",
      "t": "misja",
      "m": "Matthew May College of Criminal Justice",
-     "l": "Hard Wired"
+     "l": "Tipping Scales"
     },
     {
      "r": "Central Park",
      "t": "misja",
      "m": "The Apthorp",
-     "l": "Belstone Armory"
+     "l": "Airaldi Holdings"
     },
     {
      "r": "Central Park",
      "t": "misja",
      "m": "The Majestic",
-     "l": "Gear Mods"
+     "l": "Refactor"
     },
     {
      "r": "Central Park",
      "t": "dzielnica",
      "m": "Dakota District",
-     "l": "Shiny Monkey Gear"
+     "l": "Palisade Steelworks"
     },
     {
      "r": "Central Park",
      "t": "dzielnica",
      "m": "Lincoln Square",
-     "l": "Edelweiss GpZ"
+     "l": "Aegis"
     }
    ]
   }
